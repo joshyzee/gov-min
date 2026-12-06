@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#10191e">
+<title>Governor &amp; Minister</title>
+<style>
+/* VOICE: a serious briefing paper with a wink: weekly-leader newspaper meets Treasury cabinet folder.
+   IDEA: each year is an edition of your national paper: world news, a cabinet memo, the MPC/budget desk, then the year-end report.
+   PICTURE: the live national dashboard (big Prosperity Index + indicator meters) is the hero; policy dials are the play surface.
+   COLOUR and TYPE: white / ink #121212 / red #e3120b / slate #2e6f8e / pale #e3ecf0; night #10191e. Serif display (system Georgia) + system sans (offline-safe).
+   LAYOUT: single calm column up to 760px, red tab top left, rules between sections, sticky bottom action bar on phones. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#10191e);--ink:light-dark(#121212,#e9eef1);--mut:light-dark(#5b6670,#9fb0bb);
+--red:#e3120b;--sl:light-dark(#2e6f8e,#6fb3d3);--pan:light-dark(#e3ecf0,#1a2830);--rule:light-dark(#d4dde2,#2a3b45);
+--good:light-dark(#1d7a46,#5fd08f);--bad:light-dark(#c0170f,#ff6b63);--card:light-dark(#fff,#142128)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;overflow-x:clip;
+padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.serif,h1,h2,h3{font-family:"Source Serif 4",Georgia,"Times New Roman",serif;font-weight:600}
+h1{font-size:clamp(30px,7vw,44px);line-height:1.05;margin:.2em 0 .3em;text-wrap:balance}
+h2{font-size:clamp(24px,5vw,30px);line-height:1.1;margin:.2em 0 .4em;text-wrap:balance}
+h3{font-size:19px;margin:.6em 0 .3em}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px 120px}
+.tab{display:inline-block;background:var(--red);color:#fff;font-weight:700;font-size:13px;padding:6px 10px;margin-top:14px}
+.mut{color:var(--mut)}.small{font-size:13px}
+hr{border:0;border-top:1px solid var(--rule);margin:18px 0}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:8px}
+.flag{display:inline-flex;width:34px;height:22px;border:1px solid var(--rule);vertical-align:middle;margin-right:8px}
+.flag i{flex:1}
+nav.tabs{display:flex;gap:4px;overflow-x:auto;margin:10px 0 4px;scrollbar-width:none}
+nav.tabs button{flex:none;background:none;border:0;border-bottom:3px solid transparent;color:var(--mut);font-weight:600;font-size:15px;line-height:1;font-family:inherit;padding:12px 10px;min-height:44px}
+nav.tabs button.on{color:var(--ink);border-color:var(--red)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:16px;align-items:center;background:var(--pan);padding:16px;margin:12px 0}
+@media(max-width:560px){.hero{grid-template-columns:minmax(0,1fr)}}
+.big{font-family:Georgia,serif;font-size:clamp(52px,15vw,84px);line-height:1;font-weight:700}
+.meters{display:grid;gap:7px}
+.m{display:grid;grid-template-columns:7.5em minmax(0,1fr) 2.2em;gap:8px;align-items:center;font-size:14px}
+.bar{height:10px;background:var(--bg);position:relative}
+.bar b{position:absolute;inset:0 auto 0 0;background:var(--sl)}
+.m span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule)}
+.st{background:var(--bg);padding:10px 12px}
+.st .k{font-size:13px;color:var(--mut)}
+.st .v{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.st .d{font-size:13px;white-space:nowrap}
+.up{color:var(--good)}.dn{color:var(--bad)}
+.card{border:1px solid var(--rule);background:var(--card);padding:16px;margin:12px 0}
+.news{border-top:4px solid var(--ink);padding-top:10px}
+.kick{font-size:13px;font-weight:700;color:var(--red)}
+.opt{display:block;width:100%;text-align:left;background:var(--pan);border:2px solid transparent;color:var(--ink);font:inherit;padding:14px;margin:8px 0;cursor:pointer;min-height:44px}
+.opt b{display:block;font-size:17px}
+.opt.sel{border-color:var(--red);background:var(--card)}
+.opt:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--sl);outline-offset:2px}
+.ctl{padding:12px 0;border-bottom:1px solid var(--rule)}
+.ctl label{display:flex;justify-content:space-between;gap:8px;font-weight:600}
+.ctl label output{font-variant-numeric:tabular-nums;white-space:nowrap}
+.ctl .hint{font-size:13px;color:var(--mut)}
+input[type=range]{width:100%;height:44px;accent-color:var(--red)}
+input[type=text],select,textarea{width:100%;font-size:16px;font-family:inherit;padding:10px;border:1px solid var(--rule);background:var(--card);color:var(--ink);min-height:44px}
+textarea{min-height:90px;font-size:13px}
+.step{display:flex;align-items:center;gap:10px}
+.step button{width:52px;height:44px;font-size:22px}
+.step .val{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums;flex:1;text-align:center}
+.btn{background:var(--red);color:#fff;border:0;font-weight:700;font-size:17px;font-family:inherit;padding:14px 18px;min-height:48px;cursor:pointer}
+.btn.alt{background:var(--pan);color:var(--ink)}
+.btn:disabled{opacity:.45}
+button{cursor:pointer;font:inherit;color:inherit;background:var(--pan);border:1px solid var(--rule)}
+.bar2{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:2px solid var(--ink);padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center;z-index:5}
+.bar2 .btn{flex:1;max-width:728px}
+.note{background:var(--pan);padding:12px 14px;font-size:15px;margin:10px 0}
+.lesson{border-left:4px solid var(--sl);padding:6px 12px;margin:10px 0;font-size:15px}
+ul.cause{padding-left:1.1em}ul.cause li{margin:6px 0}
+.tag{display:inline-block;font-size:12px;font-weight:700;color:var(--sl);border:1px solid var(--sl);padding:1px 6px;margin-right:4px;white-space:nowrap}
+.spark{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.spark .c{border-top:1px solid var(--rule);padding-top:6px}
+.spark svg{width:100%;height:70px;display:block}
+.badges span{display:inline-block;background:var(--pan);padding:4px 8px;margin:3px;font-size:13px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 140px}
+.sw{display:flex;gap:6px;flex-wrap:wrap}.sw button{width:40px;height:40px;border:2px solid var(--rule)}
+.sw button.on{border-color:var(--ink);outline:2px solid var(--red)}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:8px 6px;border-bottom:1px solid var(--rule);text-align:right;font-variant-numeric:tabular-nums}
+td:first-child,th:first-child{text-align:left}
+.hide{display:none}
+@media(prefers-reduced-motion:no-preference){.fade{animation:f .35s ease}@keyframes f{from{opacity:0;transform:translateY(6px)}}}
+/* map */
+.labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.plabel{position:absolute;left:0;top:0;pointer-events:auto;font-size:11px;font-weight:600;padding:3px 7px;opacity:.92;border-radius:999px;background:rgba(255,255,255,.88);color:#121212;border:0;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.plabel.on{background:var(--red);color:#fff}
+.mapctl{position:absolute;left:8px;right:8px;bottom:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.seg{display:flex;background:rgba(14,26,43,.72);border-radius:999px;padding:3px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.seg button{background:none;border:0;color:#fff;font-size:13px;padding:8px 10px;border-radius:999px;min-height:38px}
+.seg button.on{background:#fff;color:#121212}
+.reset{background:var(--red);color:#fff;border:0;font-size:13px;font-weight:700;padding:9px 12px;border-radius:999px;min-height:38px}
+.seg2{display:flex;gap:6px;margin-top:6px}.seg2 button{flex:1;min-height:44px;font-weight:600}.seg2 button.on{background:var(--red);color:#fff;border-color:var(--red)}
+.pbar{margin:10px 0}.pl{display:flex;justify-content:space-between;gap:8px}.pbar .bar{height:12px;background:var(--pan);border-radius:6px;overflow:hidden;margin:4px 0}
+.pbar .bar b{border-radius:6px}
+.prov{border-top:4px solid var(--red)}
+/* life */
+.city{position:relative;height:clamp(300px,56vh,560px);margin:10px -16px 6px;background:#9fd3ee;overflow:hidden}
+@media(min-width:792px){.city{margin:10px 0 6px;border-radius:16px}}
+.city canvas{display:block;width:100%;height:100%}
+.hud{position:absolute;left:10px;right:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}
+.hud span{background:rgba(14,26,43,.7);color:#fff;font-size:13px;padding:6px 10px;border-radius:999px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);white-space:nowrap}
+.hud b{font-size:16px}
+.legend{margin:4px 0 8px;font-size:14px}.legend summary{cursor:pointer;font-weight:600;color:var(--sl);padding:8px 0;min-height:44px}.legend ul{margin:0;padding-left:1.1em}
+.card,.hero,.grid,.opt,.note,.btn,input,select,textarea,button{border-radius:12px}
+.card{box-shadow:0 8px 28px rgba(0,0,0,.07)}
+.big{background:linear-gradient(135deg,var(--red),#f28c00);-webkit-background-clip:text;background-clip:text;color:transparent}
+.opt{transition:transform .15s}.opt:active{transform:scale(.98)}
+.tab{border-radius:0 0 8px 8px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><p class="tab">Governor &amp; Minister</p><h1>Loading your cabinet papers…</h1></div>
+<div class="bar2 hide" id="bar"></div>
+<script>
+{
+/* ================= utilities ================= */
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cl=(x,a,b)=>Math.max(a,Math.min(b,x));
+const r1=x=>(Math.round(x*10)/10).toFixed(1);
+const r2=x=>(Math.round(x*100)/100).toFixed(2);
+function hash(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19}return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return(h^=h>>>16)>>>0}}
+function rng(seed){let a=hash(seed)();return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const KEY='gov-min-save-v1';
+const store={get(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}},set(v){try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}},del(){try{localStorage.removeItem(KEY)}catch(e){}}};
+const RATINGS=['D','C','CCC','B-','B','B+','BB-','BB','BB+','BBB-','BBB','BBB+','A-','A','A+','AA-','AA','AA+','AAA'];
+const COLS=['#007a4d','#ffb612','#de3831','#002395','#000000','#ffffff','#e3120b','#2e6f8e','#7a1fa2','#f28c00','#4fb3e8','#8a5a2b'];
+const START_YEAR=2027;
+
+/* ================= world events (shared via world code) ================= */
+const EVENTS=[
+{id:'calm',w:5,t:'A quiet year on world markets',d:'No major global shocks. Your own decisions will drive the story this year.',fx:{}},
+{id:'oilup',w:3,t:'Oil price spikes 40% after Gulf tensions',d:'A negative supply shock: fuel and transport costs jump everywhere.',fx:{pi:1.2,gap:-.5,ca:-1},lesson:'Supply shock: the short-run AS curve shifts up (Phillips curve shifts up). You face stagflation: fighting inflation costs output.',topic:'AD–AS'},
+{id:'oildn',w:2,t:'Oil price collapses on global glut',d:'A favourable supply shock for oil importers.',fx:{pi:-.8,gap:.3,ca:.8},lesson:'A positive supply shock shifts SRAS down: lower inflation and higher output at the same time.',topic:'AD–AS'},
+{id:'fedup',w:3,t:'US Federal Reserve starts an aggressive hiking cycle',d:'World interest rates rise; capital flows out of emerging markets.',fx:{iw:1.5,fx:7,ry:.6},lesson:'Uncovered interest parity: if world rates rise and yours do not, capital leaves and your currency depreciates.',topic:'Open economy'},
+{id:'feddn',w:3,t:'Fed cuts rates; global liquidity floods emerging markets',d:'Cheap global money chases higher yields.',fx:{iw:-1,fx:-5,ry:-.4},lesson:'Lower world rates widen your interest differential: capital inflows and currency appreciation (UIP).',topic:'Open economy'},
+{id:'grec',w:2,t:'Global recession hits trading partners',d:'Export demand slumps; commodity prices fall.',fx:{gap:-2,comm:-20,ca:-1},lesson:'A fall in foreign demand cuts net exports: your IS curve shifts left.',topic:'IS–LM'},
+{id:'boom',w:2,t:'Commodity super-cycle: gold, PGMs and coal soar',d:'Your terms of trade improve sharply.',fx:{comm:25,gap:.8,ca:2,fx:-8},lesson:'Terms-of-trade boom: more export revenue and tax, but a stronger currency hurts other exporters ("Dutch disease"). Save windfalls rather than spend them.',topic:'Open economy'},
+{id:'china',w:2,t:'China slows sharply; metals demand drops',d:'Your biggest commodity buyer is buying less.',fx:{comm:-15,gap:-.8,ca:-.8,fx:4},lesson:'Lower commodity prices worsen the terms of trade: weaker current account, weaker currency, lower mining tax.',topic:'Open economy'},
+{id:'drought',w:2,t:'Severe El Niño drought across Southern Africa',d:'Harvests fail, food prices jump.',fx:{pi:1,gap:-.5,appr:-3},lesson:'Food price shocks are supply shocks. Central banks usually look through first-round effects but watch second-round effects on expectations.',topic:'Monetary'},
+{id:'riskoff',w:2,t:'Emerging-market sell-off: investors flee risk',d:'Bond yields jump and currencies tumble across emerging markets.',fx:{ry:1.2,fx:12,conf:-5},lesson:'A rise in the risk premium raises your borrowing costs and weakens the currency even if your policy has not changed.',topic:'Open economy'},
+{id:'tech',w:2,t:'AI productivity wave spreads globally',d:'Countries with skilled workers adopt new technology fastest.',fx:{tech:1},lesson:'Technology raises total factor productivity (A in the Solow model). Human capital decides how fast an economy can absorb it.',topic:'Growth'},
+{id:'pand',w:1,t:'A new pandemic shuts down global travel',d:'Lockdowns crush demand and supply at the same time.',fx:{gap:-5,u:2.5,pi:-1,rev:-2,later:{gap:3}},lesson:'A huge temporary shock. Hysteresis: if unemployment stays high for long, the natural rate itself can rise.',topic:'Unemployment'},
+{id:'ship',w:2,t:'Global shipping chaos as key canal is blocked',d:'Freight costs triple; imports are delayed.',fx:{pi:.8,gap:-.3},lesson:'Cost-push inflation from supply chains: a leftward shift in short-run aggregate supply.',topic:'AD–AS'},
+{id:'trade',w:2,t:'Major partner slaps tariffs on your exports',d:'A trade war hits your car and steel exports.',fx:{gap:-.6,ca:-.8,fx:4},lesson:'Lower exports shift IS left and weaken the trade balance; the currency depreciates, which partly cushions the blow.',topic:'Open economy'},
+{id:'gboom',w:2,t:'Global boom: world trade at record highs',d:'Partners are buying everything you sell.',fx:{gap:1.2,comm:10,ca:.5},lesson:'Higher foreign income raises export demand: the IS curve shifts right.',topic:'IS–LM'},
+{id:'grey',w:1,t:'Global financial watchdog reviews your anti-money-laundering rules',d:'Weak institutions risk being "grey-listed".',fx:{grey:1},lesson:'Institutions matter for capital flows: weak governance raises the country risk premium.',topic:'Growth'},
+{id:'tour',w:2,t:'Global tourism rebounds strongly',d:'Visitors pour in; services exports rise.',fx:{gap:.4,ca:.5,u:-.3},lesson:'Tourism is a services export: it adds to net exports and is labour-intensive.',topic:'Open economy'}
+];
+
+/* ================= cabinet dilemmas ================= */
+// effect keys: soc,wage,capex,oth (permanent % GDP spending), rev (tax), gap, pi, appr, conf, cred, inst, infra, human, tfp, uN, gini, debt, ry (risk premium), inv, fx, target, i, regime, cc, later:{yrs, ...}
+const CARDS=[
+{id:'wages',t:'Public-sector unions demand a 7% pay rise',d:'Teachers, nurses and police threaten a national strike. Inflation is running near target.',o:[
+ {l:'Grant 7%',d:'Buy labour peace.',e:{wage:.8,appr:5,pi:.3,conf:-3,ry:.2},x:'Higher recurrent spending: a demand boost now but a permanently bigger wage bill. With high debt, markets demand a higher risk premium (crowding out).'},
+ {l:'Settle at inflation',d:'Real wages stay flat.',e:{wage:.2,appr:-1},x:'Keeping public pay in line with the inflation target helps anchor wage expectations.'},
+ {l:'Freeze wages',d:'Signal fiscal discipline.',e:{wage:-.5,appr:-9,gap:-.3,conf:3,ry:-.2,later:{yrs:1,gap:-.4}},x:'Fiscal consolidation lowers demand (the multiplier works in reverse) and strikes disrupt output, but markets reward credibility.'}]},
+{id:'eskom',t:'State power utility needs a R250bn bailout',d:'Without it, rolling blackouts get worse. It has missed debt payments before.',o:[
+ {l:'Full bailout',d:'Take over its debt, no strings.',e:{debt:4,infra:3,ry:.3},x:'Contingent liabilities become actual debt. The lights stay on but nothing changes in how the utility is run (moral hazard).'},
+ {l:'Bailout with reform',d:'Split it up and let private generators in.',e:{debt:2,appr:-3,inst:3,later:{yrs:2,infra:8,inv:1}},x:'Structural reform raises potential output: long-run AS shifts right. Pain now, gain later (policy lags).'},
+ {l:'Refuse',d:'Let it sort itself out.',e:{infra:-8,gap:-1,conf:-6},x:'Load-shedding is a supply shock: firms cannot produce, so potential output falls.'}]},
+{id:'target',t:'Should you change the inflation target?',d:'The current target is a 3–6% band with a 4.5% midpoint. Some want a 3% point target; others want more room for growth.',o:[
+ {l:'Lower to 3%',d:'Join advanced-economy peers.',e:{target:3,cred:-4,gap:-.6,later:{yrs:3,ry:-.8}},x:'Disinflation has a sacrifice ratio: output is lost while expectations adjust. Once credible, lower inflation means lower bond yields.'},
+ {l:'Keep 4.5%',d:'Stay the course.',e:{cred:2},x:'Consistency builds credibility, which anchors inflation expectations.'},
+ {l:'Raise to 6%',d:'"More room for growth."',e:{target:6,cred:-15,ry:.6},x:'The long-run Phillips curve is vertical: higher inflation does not buy permanently lower unemployment, it just raises expectations.'}]},
+{id:'cut',t:'Cabinet pressures the central bank to cut rates by 2 points before the election',d:'Your party is behind in the polls. Independence of the central bank is on the line.',o:[
+ {l:'Cut 2 points',d:'Give them the boost.',e:{i:-2,cred:-15,appr:4},x:'Time inconsistency (Kydland–Prescott): politicians are tempted to surprise with inflation; people learn and expectations rise.'},
+ {l:'Defend independence',d:'Rates are set on the data.',e:{cred:8,appr:-3},x:'An independent, credible central bank anchors expectations, making each rate decision more effective.'},
+ {l:'Cut 0.5 as a compromise',d:'Split the difference.',e:{i:-.5,cred:-4},x:'Even small political cuts chip away at credibility.'}]},
+{id:'big',t:'Activists march for a Basic Income Grant',d:'A full grant would cost about 2% of GDP a year.',o:[
+ {l:'Full Basic Income Grant',d:'Everyone of working age.',e:{soc:2,appr:10,gini:-.03,ry:.4},x:'Transfers to poor households have a high marginal propensity to consume, so the multiplier is strong, but it is a permanent spending commitment.'},
+ {l:'Targeted youth grant',d:'Linked to job search and training.',e:{soc:.7,appr:4,gini:-.01,human:2},x:'Targeting raises the impact per rand and supports human capital.'},
+ {l:'Reject',d:'Cannot afford it.',e:{appr:-5},x:'Fiscal space is limited when interest already eats a large share of revenue.'}]},
+{id:'vat',t:'Treasury proposes raising VAT from 15% to 17%',d:'Revenue is short and the deficit is wide.',o:[
+ {l:'Raise VAT',d:'Broad base, hard to avoid.',e:{rev:1.2,appr:-7,pi:.6,gap:-.4,gini:.005},x:'Consumption taxes raise revenue efficiently but are regressive and cause a one-off jump in the price level.'},
+ {l:'Tax the rich instead',d:'Higher top income and wealth taxes.',e:{rev:.6,conf:-5,gini:-.01,inv:-.5},x:'Progressive taxes reduce inequality but may reduce saving, investment and the tax base (Laffer-curve effects).'},
+ {l:'No tax change',d:'Find savings later.',e:{},x:'Without action, the primary deficit stays and debt dynamics depend on r − g.'}]},
+{id:'prescribed',t:'Proposal: force pension funds to buy government bonds',d:'"Prescribed assets" would lower borrowing costs, say supporters.',o:[
+ {l:'Implement it',d:'Cheap funding for the state.',e:{ry:-.8,conf:-8,inst:-5,inv:-1},x:'Financial repression lowers the yield artificially but misallocates savings and reduces private investment.'},
+ {l:'Reject',d:'Let markets price risk.',e:{inst:2,conf:2},x:'Respecting property rights and market pricing supports investment.'}]},
+{id:'controls',t:'The currency is sliding: impose capital controls?',d:'Hot money is flowing out. Some advisers want limits on capital leaving the country.',o:[
+ {l:'Impose capital controls',d:'Limit money leaving.',e:{cc:1,conf:-8,inv:-1.5,fx:-4},x:'The impossible trinity: you cannot have a fixed exchange rate, free capital mobility and independent monetary policy at once. Controls give up mobility.'},
+ {l:'Keep capital open',d:'Let the currency absorb the shock.',e:{cc:0,fx:3},x:'A floating currency is a shock absorber: depreciation boosts net exports.'}]},
+{id:'regime',t:'Exchange-rate regime review',d:'The finance committee asks whether you should change how your currency is managed.',o:[
+ {l:'Peg to the US dollar',d:'Import the Fed\'s credibility.',e:{regime:'peg'},x:'Under a peg with open capital, monetary policy is lost: your interest rate must follow the anchor country\'s. Fiscal policy becomes more powerful (Mundell–Fleming).'},
+ {l:'Managed float',d:'Lean against big moves.',e:{regime:'managed'},x:'A "dirty float" smooths volatility using reserves, at the cost of some reserves.'},
+ {l:'Free float',d:'Let markets set the price.',e:{regime:'float'},x:'Under floating rates with capital mobility, monetary policy is powerful and fiscal policy is weakened by currency appreciation (Mundell–Fleming).'}]},
+{id:'ports',t:'Ports and rail are failing exporters',d:'Ships wait weeks to dock. Private operators offer to run terminals.',o:[
+ {l:'Private concessions',d:'30-year terminal contracts.',e:{appr:-4,inst:2,inv:1,later:{yrs:2,tfp:.25}},x:'Structural reform raises productivity (A in the Solow model) with a lag.'},
+ {l:'Inject state capital',d:'Fund the state operator.',e:{debt:1.5,infra:3},x:'Public investment can raise the capital stock, but returns depend on how well it is managed.'},
+ {l:'Status quo',d:'Keep studying it.',e:{infra:-2},x:'Inaction lets infrastructure depreciate (δK in the Solow model).'}]},
+{id:'minwage',t:'Unions demand a 15% minimum-wage increase',d:'Many workers earn below a living wage, but youth unemployment is very high.',o:[
+ {l:'Hike 15%',d:'Higher pay for the lowest earners.',e:{appr:6,uN:.8,gini:-.01,pi:.3},x:'If wages are set above market-clearing, the wage-setting curve shifts up and the natural rate of unemployment rises.'},
+ {l:'Inflation-linked rise',d:'Protect real value.',e:{},x:'Keeping real wages constant has a neutral effect on the natural rate.'},
+ {l:'Freeze and add youth exemption',d:'Make first jobs cheaper.',e:{uN:-.4,appr:-4,gini:.005},x:'Lower labour costs at the entry level can reduce structural unemployment, at some cost to equity.'}]},
+{id:'edu',t:'Education crisis: most 10-year-olds cannot read for meaning',d:'An international test ranks you near last.',o:[
+ {l:'Big reform (1% of GDP)',d:'Teacher training, TVET colleges, early learning.',e:{oth:.6,later:{yrs:4,human:10}},x:'Human capital raises productivity and makes the Solow steady state higher; endogenous growth (Romer) says ideas need skilled people.'},
+ {l:'Modest pilot',d:'Test it in two provinces.',e:{oth:.2,later:{yrs:3,human:3}},x:'Smaller programmes have smaller long-run payoffs.'},
+ {l:'No new money',d:'Fiscal space is tight.',e:{human:-2},x:'Human capital depreciates when the system underperforms.'}]},
+{id:'bank',t:'A mid-sized bank faces a run on deposits',d:'Queues form outside branches. Panic could spread.',o:[
+ {l:'Lender of last resort + bail-in',d:'Lend to the bank, make bondholders take losses.',e:{cred:3,conf:-2,debt:.5},x:'The central bank as lender of last resort stops the run; bail-in limits moral hazard.'},
+ {l:'Full bailout',d:'Protect everyone.',e:{debt:2.5,inst:-3,conf:2},x:'Full bailouts protect confidence but encourage risky behaviour next time (moral hazard).'},
+ {l:'Let it fail',d:'Markets must learn.',e:{gap:-1.5,conf:-10},x:'Bank failures shrink lending: the money multiplier falls and credit dries up, hitting investment.'}]},
+{id:'qe',t:'Should the central bank buy government bonds?',d:'Bond yields are high. Some ministers want the central bank to fund the deficit.',o:[
+ {l:'Large-scale purchases',d:'Monetise the deficit.',e:{ry:-1,cred:-12,fx:8,later:{yrs:1,pi:1.2}},x:'Printing money to fund deficits raises money supply; by the quantity theory (MV = PY), inflation follows.'},
+ {l:'Small, market-functioning purchases',d:'Only to keep bond markets working.',e:{ry:-.3,cred:-2},x:'Limited purchases can calm markets without signalling monetisation.'},
+ {l:'Refuse',d:'Fiscal problems need fiscal fixes.',e:{cred:4},x:'Keeping monetary and fiscal policy separate protects credibility.'}]},
+{id:'capture',t:'A state-capture scandal breaks',d:'Leaked emails show contracts steered to connected firms.',o:[
+ {l:'Fund prosecutors properly',d:'Independent prosecutions.',e:{inst:8,oth:.1,appr:3,conf:5},x:'Strong institutions (property rights, rule of law) are a deep cause of long-run growth.'},
+ {l:'Quiet internal review',d:'Avoid embarrassment.',e:{inst:-2,conf:-3},x:'Weak accountability slowly erodes trust and investment.'},
+ {l:'Shut it down',d:'Protect allies.',e:{inst:-10,conf:-8,ry:.5,appr:-6},x:'Corruption raises the country risk premium and lowers productivity.'}]},
+{id:'ipp',t:'Energy auction: renewables or coal?',d:'You need 10 GW of new power.',o:[
+ {l:'Big renewables auction',d:'Private solar and wind.',e:{inv:1.5,appr:2,later:{yrs:2,infra:6,pi:-.2}},x:'Private investment raises the capital stock and eases a binding supply constraint.'},
+ {l:'New coal plants',d:'State-built, reliable baseload.',e:{debt:1,later:{yrs:3,infra:4}},x:'Slower to build and exposed to carbon border taxes from trading partners.'},
+ {l:'Defer',d:'Decide next year.',e:{infra:-3},x:'Delays keep the supply constraint binding.'}]},
+{id:'visa',t:'Firms cannot find engineers and coders',d:'Business asks for a fast critical-skills visa.',o:[
+ {l:'Open skills visas',d:'Fast-track work permits.',e:{tfp:.15,human:3,appr:-3},x:'Skilled immigration raises human capital and the diffusion of ideas.'},
+ {l:'Train locals only',d:'Slower but popular.',e:{oth:.2,appr:2,later:{yrs:4,human:3}},x:'Domestic training builds human capital, but with long lags.'}]},
+{id:'fuel',t:'Petrol price at a record high',d:'Taxi fares are rising and commuters are angry.',o:[
+ {l:'Cut the fuel levy',d:'Temporary relief.',e:{rev:-.4,pi:-.3,appr:4},x:'Tax cuts on fuel lower measured inflation but cost revenue.'},
+ {l:'Keep the levy',d:'Protect revenue.',e:{appr:-2},x:'Holding taxes steady protects the fiscal position.'}]},
+{id:'rule',t:'Should you adopt a legislated fiscal rule?',d:'A debt anchor would cap debt at 60% of GDP over time.',o:[
+ {l:'Adopt a debt anchor',d:'Bind future governments.',e:{ry:-.6,conf:4,appr:-2},x:'Credible fiscal rules lower the risk premium on government debt.'},
+ {l:'Keep flexibility',d:'Decide budget by budget.',e:{},x:'Discretion allows a response to shocks but invites deficit bias.'}]},
+{id:'tariff',t:'Local steel and car makers ask for protection',d:'Cheap imports are closing factories.',o:[
+ {l:'30% import tariffs',d:'Protect local jobs.',e:{ca:.5,pi:.4,tfp:-.1,appr:3,gap:.2},x:'Tariffs protect some jobs but raise prices and reduce competition and productivity.'},
+ {l:'Deepen free trade (AfCFTA)',d:'Open African markets.',e:{tfp:.15,appr:-2,later:{yrs:2,ca:.5,gap:.3}},x:'Trade allows specialisation by comparative advantage, raising productivity.'},
+ {l:'Status quo',d:'Do nothing.',e:{},x:'No change.'}]},
+{id:'credit',t:'A housing credit boom is building',d:'Banks are lending 110% home loans. House prices are up 18%.',o:[
+ {l:'Tighten loan-to-value limits',d:'Macroprudential policy.',e:{gap:-.3,cred:2},x:'Macroprudential tools target financial stability without moving the policy rate.'},
+ {l:'Let it run',d:'Growth is growth.',e:{gap:.8,appr:2,later:{yrs:3,gap:-2.2,conf:-6,debt:1}},x:'Credit booms often end in busts: the boom raises output now, the bust takes more later.'}]},
+{id:'land',t:'Land reform reaches a turning point',d:'Ownership remains highly unequal.',o:[
+ {l:'Titles + funded redistribution',d:'Market-based, with title deeds.',e:{oth:.3,gini:-.01,appr:3,inv:.3},x:'Secure property rights let households borrow against assets and invest.'},
+ {l:'Broad expropriation without compensation',d:'Fast and popular.',e:{appr:6,conf:-10,inv:-1.5,ry:.5,gini:-.01},x:'Weaker property rights raise risk premiums and lower investment.'},
+ {l:'Slow-walk it',d:'Avoid controversy.',e:{appr:-4},x:'Unresolved distribution issues erode trust.'}]},
+{id:'munic',t:'Water and services collapse in several towns',d:'Municipalities are bankrupt.',o:[
+ {l:'National intervention + funding',d:'Send engineers and money.',e:{oth:.4,infra:3,appr:3},x:'Local public goods support productivity and quality of life.'},
+ {l:'Leave it to provinces',d:'Not a national matter.',e:{infra:-3,appr:-4},x:'Failing infrastructure lowers the economy\'s productive capacity.'}]},
+{id:'eti',t:'Youth unemployment hits a record',d:'A wage subsidy for first-time workers is on the table.',o:[
+ {l:'Expand the wage subsidy',d:'Pay part of the wage.',e:{soc:.4,appr:3,later:{yrs:1,uN:-.6}},x:'Active labour-market policies lower structural unemployment by building experience.'},
+ {l:'Scrap it',d:'Deadweight loss.',e:{soc:-.1},x:'Some subsidies pay for hires that would have happened anyway.'}]},
+{id:'swf',t:'Should you create a sovereign wealth fund?',d:'Mining taxes swing with commodity prices.',o:[
+ {l:'Stabilisation fund',d:'Save windfalls for bad years.',e:{conf:2,ry:-.2,res:1},x:'Counter-cyclical saving smooths spending and limits Dutch disease.'},
+ {l:'Cut taxes instead',d:'Give it back now.',e:{rev:-.5,appr:4,gap:.3},x:'Pro-cyclical tax cuts boost demand when it may not be needed.'}]},
+{id:'royal',t:'Mining royalties up for review',d:'Communities want a bigger share; mines warn of closures.',o:[
+ {l:'Raise royalties',d:'Bigger share for the state.',e:{rev:.4,inv:-.8,conf:-3},x:'Higher taxes on a mobile tax base can reduce investment.'},
+ {l:'Cut royalties',d:'Attract new mines.',e:{rev:-.3,inv:.6},x:'Lower taxes raise the after-tax return on capital.'}]},
+{id:'cup',t:'Bid to host the World Cup?',d:'Stadiums, airports and a big party, at a price.',o:[
+ {l:'Bid and build',d:'National pride!',e:{debt:1.5,gap:.6,appr:6,infra:1},x:'A short-run demand boost (multiplier), but stadiums can become white elephants.'},
+ {l:'Decline',d:'Spend on schools instead.',e:{appr:-2},x:'Opportunity cost: every rand has an alternative use.'}]},
+{id:'sugar',t:'Health tax on sugary drinks and alcohol',d:'Health costs are rising.',o:[
+ {l:'Introduce it',d:'Sin taxes.',e:{rev:.3,appr:-2,human:1},x:'Corrective (Pigouvian) taxes raise revenue and reduce harmful consumption.'},
+ {l:'Skip it',d:'No new taxes.',e:{},x:'No change.'}]},
+{id:'nhi',t:'National Health Insurance bill',d:'Universal cover is popular but expensive.',o:[
+ {l:'Full roll-out',d:'Universal cover now.',e:{soc:1.5,appr:7,gini:-.015,ry:.4,human:2},x:'Big permanent spending must be matched by revenue, or debt rises.'},
+ {l:'Phased roll-out',d:'Start with primary care.',e:{soc:.5,appr:3,human:1},x:'Phasing lets you test costs before full commitment.'},
+ {l:'Shelve it',d:'Not now.',e:{appr:-5},x:'No fiscal cost, some political cost.'}]},
+{id:'spectrum',t:'Telecoms spectrum is ready to sell',d:'Mobile firms want more bandwidth.',o:[
+ {l:'Auction it',d:'One-off revenue + faster data.',e:{debt:-1,tfp:.1},x:'Selling assets can reduce debt and improve productivity.'},
+ {l:'Give it to the state operator',d:'Build a national champion.',e:{inst:-2},x:'Without competition, efficiency gains are smaller.'}]}
+];
+const IMF={id:'imf',t:'CRISIS: bond markets have shut you out',d:'Investors refuse to roll over your debt. The IMF offers a programme with conditions.',o:[
+ {l:'Accept the IMF programme',d:'Austerity in exchange for funding.',e:{soc:-1,wage:-1,ry:-3,appr:-10,cred:5,conf:5},x:'IMF lending buys time but requires fiscal consolidation: painful in the short run.'},
+ {l:'Default and restructure',d:'Refuse to pay in full.',e:{debtx:.7,ry:4,conf:-20,gap:-4,inst:-5},x:'Default cuts the debt stock but locks you out of markets and hits confidence hard.'}]};
+
+/* ================= state ================= */
+
+/* ================= eras: a new global age every 10 years, cycling forever ================= */
+const ERAS=[
+{n:'Energy transition',d:'Trading partners tax carbon and the world rewires its power grids. Infrastructure counts extra for productivity.',infra:.012,w:{oilup:1.4,oildn:1.3}},
+{n:'AI and automation',d:'Machines do more of the routine work. Countries with skilled workers capture the gains; others fall behind.',human:.018,w:{tech:3}},
+{n:'Climate adaptation',d:'Droughts, floods and heatwaves are more frequent. Weak infrastructure adds to inflation every year.',pi:.25,w:{drought:3,ship:1.5}},
+{n:'Biotech and longevity',d:'Health and education breakthroughs: people live and work longer. Human capital pays off more.',human:.012,w:{pand:.5,gboom:1.5}},
+{n:'New materials and space',d:'A new industrial revolution rewards strong institutions and open trade.',inst:.015,w:{gboom:2,trade:.6,boom:1.5}}];
+function eraOf(y){const k=Math.floor((y-START_YEAR)/10);return Object.assign({k,num:k+1,from:START_YEAR+k*10},ERAS[k%ERAS.length])}
+
+/* ================= domestic random shocks (different for every country) ================= */
+const DOM=[
+{t:'Offshore gas field discovered',fx:{rev:.4,ca:.4,conf:3,inv:.5}},
+{t:'Bumper harvest across the grain belt',fx:{pi:-.4,gap:.2}},
+{t:'Floods wash away roads and bridges in the east',fx:{infra:-3,gap:-.3,debt:.3}},
+{t:'Deep-level mine collapse halts production',fx:{gap:-.3,appr:-2}},
+{t:'Your national team wins the World Cup',fx:{appr:4,conf:3}},
+{t:'Cyber-attack takes the payment system down for a week',fx:{gap:-.3,conf:-3}},
+{t:'Crime wave hits construction sites and cash vans',fx:{conf:-3,inv:-.4,appr:-2}},
+{t:'Global carmaker opens a giant new plant',fx:{inv:.6,ca:.2,appr:2}},
+{t:'Port strike strands exports for a month',fx:{ca:-.4,gap:-.2}},
+{t:'Your cities become a film-production hub',fx:{gap:.2,ca:.2}},
+{t:'Locust swarm hits farms',fx:{pi:.4,gap:-.2}},
+{t:'Minister caught in a tender scandal',fx:{inst:-3,appr:-3}},
+{t:'A local scientist wins a Nobel prize',fx:{human:1,conf:2}},
+{t:'Earthquake in the mining region',fx:{infra:-2,gap:-.2}},
+{t:'Record sunshine: rooftop solar over-delivers',fx:{infra:2,pi:-.1}},
+{t:'Viral travel video sparks a tourist rush',fx:{gap:.3,ca:.3}},
+{t:'Wildfires sweep the southern coast',fx:{gap:-.2,debt:.2,appr:-1}},
+{t:'A local fintech becomes a billion-dollar start-up',fx:{tfp:.05,conf:3}},
+{t:'Diamond mine finds a record stone',fx:{rev:.1,conf:1}},
+{t:'Hospital strike over unpaid overtime',fx:{appr:-2,human:-1}}];
+
+/* ================= crises your own economy creates ================= */
+const ENDO=[
+{id:'e_spiral',why:'Inflation is above 9%',c:s=>s.pi>9,t:'Wage–price spiral',d:'Workers demand higher pay to keep up with prices, and firms raise prices to cover the higher wages.',o:[
+ {l:'Shock therapy: +3 points',d:'Crush inflation fast, whatever the cost.',e:{i:3,cred:10,gap:-1.5,appr:-4},x:'A sharp real-rate rise causes a recession but quickly re-anchors expectations: the classic disinflation trade-off (sacrifice ratio).'},
+ {l:'Gradual tightening: +1 point',d:'Lean against it slowly.',e:{i:1,cred:2},x:'Gradualism costs less output now, but inflation stays high longer and expectations may drift.'},
+ {l:'Price controls',d:'Freeze prices of staples by decree.',e:{cred:-10,pi:-1,conf:-4,later:{yrs:1,pi:2}},x:'Price controls hide inflation for a while, cause shortages, and come back as a bigger price jump later.'}]},
+{id:'e_strike',why:'Inflation is above 7%',c:s=>s.pi>7,t:'Wildcat strikes as prices outrun pay',d:'Inflation has eaten into wages. Mines, ports and factories are downing tools.',o:[
+ {l:'Grant above-inflation raises',d:'End the strikes fast.',e:{wage:.5,pi:.6,appr:4,conf:-2},x:'Pay rises above productivity feed second-round inflation effects.'},
+ {l:'Social compact',d:'Wage restraint in exchange for grants and price monitoring.',e:{soc:.3,cred:4,appr:1,pi:-.3},x:'Incomes agreements coordinate expectations and can break a wage–price spiral.'},
+ {l:'Hold firm',d:'Wait them out.',e:{gap:-.8,appr:-6},x:'Lost production is a temporary negative supply shock.'}]},
+{id:'e_bond',why:'Bond yields are above 13.5%',c:s=>s.yld>13.5,t:'Government bond auction fails',d:'Investors bought only half of this week\'s bonds. Markets want a plan.',o:[
+ {l:'Emergency budget cuts',d:'Show you can pay.',e:{soc:-.5,wage:-.5,ry:-1,appr:-6,gap:-.5},x:'Consolidation lowers the risk premium but contracts demand (negative multiplier).'},
+ {l:'Hike rates to defend the currency',d:'+1.5 points.',e:{i:1.5,ry:-.4},x:'Higher rates attract capital but raise the interest bill and slow growth.'},
+ {l:'Central bank buys the bonds',d:'Monetise the shortfall.',e:{ry:-1,cred:-10,later:{yrs:1,pi:1.2}},x:'Fiscal dominance: when the central bank funds the state, inflation expectations jump.'}]},
+{id:'e_protest',why:'Approval is below 30%',c:s=>s.appr<30,t:'Mass protests fill the streets',d:'Hundreds of thousands march on parliament. Some want you gone.',o:[
+ {l:'Concessions',d:'More grants and services.',e:{soc:1,appr:8},x:'Buying peace raises permanent spending.'},
+ {l:'Crack down',d:'Restore order.',e:{inst:-6,conf:-5,appr:-4},x:'Repression damages institutions and investor confidence.'},
+ {l:'National dialogue',d:'Open talks with unions, business and civil society.',e:{appr:4,inst:2,conf:-1},x:'Inclusive institutions build legitimacy over time.'}]},
+{id:'e_brain',why:'Unemployment is high and trust is low',c:s=>s.u>28&&(s.inst<50||s.appr<40),t:'Brain drain: skilled people are emigrating',d:'Doctors, engineers and accountants are leaving for abroad.',o:[
+ {l:'Tax incentives to stay',d:'Lower taxes for scarce skills.',e:{rev:-.3,human:2},x:'Human capital is mobile; its after-tax return matters.'},
+ {l:'Fight crime and fix services',d:'Make home liveable.',e:{oth:.4,inst:3,appr:2},x:'Quality of institutions keeps skills at home.'},
+ {l:'Ignore it',d:'They will come back.',e:{human:-4,tfp:-.1},x:'Losing skilled workers lowers human capital and productivity.'}]},
+{id:'e_grid',why:'Infrastructure index is below 35',c:s=>s.infra<35,t:'Grid collapse: rolling blackouts every day',d:'Factories run on diesel. Small businesses are closing.',o:[
+ {l:'Emergency power procurement',d:'Ship-borne and diesel power, fast.',e:{debt:1.5,infra:6},x:'Expensive, but relieves a binding supply constraint quickly.'},
+ {l:'Rooftop solar incentives',d:'Let households and firms generate.',e:{rev:-.2,later:{yrs:1,infra:5}},x:'Decentralised private investment adds capacity with a short lag.'},
+ {l:'Endure',d:'No money left.',e:{gap:-1,conf:-5},x:'Potential output falls: long-run AS shifts left.'}]},
+{id:'e_bubble',why:'The economy is running hot (output gap above 2.5%)',c:s=>s.gap>2.5,t:'Overheating: property and share prices are soaring',d:'Banks are lending freely, and everyone is a property developer.',o:[
+ {l:'Macroprudential tightening',d:'Tighter loan limits.',e:{gap:-.6,cred:2},x:'Targets financial excess without raising rates for everyone.'},
+ {l:'Let it run',d:'Enjoy the boom.',e:{gap:.5,appr:2,later:{yrs:2,gap:-2.5,conf:-6}},x:'Asset bubbles that burst cause deep recessions (balance-sheet effects).'}]},
+{id:'e_fx',why:'Your currency fell more than 12% last year',c:s=>(s.lastDep||0)>12,t:'Currency in freefall',d:'Petrol and food import prices are leaping.',o:[
+ {l:'Emergency rate hike',d:'+2 points.',e:{i:2,fx:-8,gap:-.6},x:'UIP: a higher interest differential attracts capital and supports the currency.'},
+ {l:'Sell reserves',d:'Intervene in the market.',e:{res:-2,fx:-6},x:'Intervention works only while reserves last.'},
+ {l:'Let it find a floor',d:'Cheap currency helps exporters.',e:{pi:.5,ca:.5},x:'Depreciation raises net exports and imported inflation (pass-through).'}]},
+{id:'e_defl',why:'Inflation is below 1%',c:s=>s.pi<1,t:'Deflation fears',d:'Shoppers delay purchases expecting lower prices.',o:[
+ {l:'Cut rates 2 points + forward guidance',d:'Promise low rates for years.',e:{i:-2,cred:2},x:'Falling prices raise real interest rates; forward guidance lowers expected future rates.'},
+ {l:'Fiscal stimulus',d:'Public works programme.',e:{gap:.8,debt:1,appr:3},x:'Fiscal policy is powerful when monetary policy nears the zero lower bound.'},
+ {l:'Do nothing',d:'Cheap prices are good.',e:{later:{yrs:1,gap:-.8}},x:'Deflation raises the real burden of debt and depresses spending.'}]},
+{id:'e_fdi',why:'Business confidence is above 62',c:s=>s.conf>62,t:'Foreign investors are queueing up',d:'Global firms want to build factories and data centres.',o:[
+ {l:'Welcome and fast-track',d:'One-stop investment office.',e:{inv:2,fx:-4,tfp:.1},x:'FDI raises the capital stock and brings technology.'},
+ {l:'Local-ownership rules',d:'Require 30% local partners.',e:{inv:.8,appr:3,gini:-.005},x:'Conditions spread gains but deter some investors.'},
+ {l:'Windfall tax',d:'Tax the new profits.',e:{rev:.3,inv:-.5},x:'Taxing mobile capital reduces how much of it arrives.'}]},
+{id:'e_startup',why:'Human capital index is above 58',c:s=>s.human>58,t:'Tech start-up boom',d:'Your graduates are founding companies at record speed.',o:[
+ {l:'Start-up tax breaks',d:'Lower tax on young firms.',e:{rev:-.2,tfp:.2},x:'Endogenous growth: ideas and entrepreneurship raise TFP.'},
+ {l:'State venture fund',d:'Co-invest with private funds.',e:{debt:.5,later:{yrs:2,tfp:.3}},x:'Public venture capital can crowd in private money.'},
+ {l:'Regulate first',d:'Protect consumers.',e:{inst:1},x:'Better rules, slower growth.'}]},
+{id:'e_tight',why:'Unemployment is below 10%',c:s=>s.u<10,t:'Labour shortages',d:'Firms cannot fill jobs; wages are rising quickly.',o:[
+ {l:'Skilled immigration',d:'Open the doors.',e:{pi:-.3,tfp:.1,appr:-3},x:'More labour eases wage pressure.'},
+ {l:'Automation incentives',d:'Tax breaks for machines.',e:{rev:-.2,tfp:.2},x:'Capital deepening raises output per worker.'},
+ {l:'Let wages rise',d:'Workers have earned it.',e:{pi:.5,appr:4,gini:-.01},x:'Tight labour markets shift bargaining power to workers.'}]},
+{id:'e_ineq',why:'Gini coefficient is above 0.655',c:s=>s.gini>.655,t:'Inequality hits a new record',d:'The gap between rich and poor is the widest in the world.',o:[
+ {l:'Wealth tax',d:'Tax the top 1%.',e:{rev:.4,gini:-.01,conf:-4},x:'Redistribution lowers inequality; capital may flee.'},
+ {l:'Expand grants',d:'Child and old-age grants up.',e:{soc:.6,gini:-.01,appr:3},x:'Transfers cut inequality immediately.'},
+ {l:'Skills drive',d:'Long-term fix through education.',e:{oth:.3,later:{yrs:3,human:4,gini:-.01}},x:'Human capital addresses the root of wage inequality.'}]},
+{id:'e_surplus',why:'You are running a budget surplus',c:s=>(s.def||5)<0,t:'Budget surplus! What now?',d:'For the first time in decades, the state takes in more than it spends.',o:[
+ {l:'Tax cuts',d:'Give it back.',e:{rev:-.6,appr:5,gap:.3},x:'Tax cuts boost demand; watch for overheating.'},
+ {l:'Pay down debt faster',d:'Lower future interest.',e:{debt:-1,ry:-.2},x:'Lower debt reduces the risk premium.'},
+ {l:'Sovereign wealth fund',d:'Save for a rainy day.',e:{res:1,conf:2},x:'Saving in good years funds counter-cyclical policy in bad ones.'}]},
+{id:'e_age',why:'Your population is ageing (30+ years in)',c:s=>s.year-START_YEAR>=30,t:'Ageing population: pension bill soars',d:'There are fewer workers for every retiree.',o:[
+ {l:'Raise the retirement age',d:'Work two more years.',e:{appr:-5,uN:-.3},x:'A larger labour force raises potential output.'},
+ {l:'Fund pensions with debt',d:'Keep promises.',e:{soc:.6,appr:2},x:'Ageing raises permanent spending.'},
+ {l:'Encourage private saving',d:'Tax-free retirement accounts.',e:{rev:-.2,inv:.5},x:'Higher saving raises investment and the Solow steady state.'}]}];
+const cardById0=id=>id==='imf'?IMF:CARDS.find(c=>c.id===id)||ENDO.find(c=>c.id===id)||CARDS[0];
+
+/* ================= governor-only memos ================= */
+const GCARDS=[
+{id:'g_reserve',t:'Banks are hoarding cash instead of lending',d:'The cash reserve requirement is a lever you rarely use. Commercial banks want it cut.',o:[
+ {l:'Cut the reserve requirement',d:'Free up money for lending.',e:{gap:.4,pi:.2},x:'Lower reserve requirements raise the money multiplier: each rand of base money supports more lending.'},
+ {l:'Raise it',d:'Drain liquidity.',e:{gap:-.4,pi:-.2,cred:1},x:'Higher reserve requirements shrink the money multiplier and cool credit growth.'},
+ {l:'Leave it',d:'Use the repo rate instead.',e:{},x:'Modern central banks mostly steer through the policy rate, not reserve ratios.'}]},
+{id:'g_cbdc',t:'Launch a digital currency?',d:'Your staff have built a central bank digital currency that could replace cash.',o:[
+ {l:'Launch nationally',d:'Digital cash for all.',e:{tfp:.05,inst:2,conf:-1},x:'Cheaper payments raise efficiency, but banks fear losing deposits.'},
+ {l:'Pilot in one city',d:'Learn first.',e:{inst:1},x:'Pilots reduce the risk of costly mistakes.'},
+ {l:'Shelve it',d:'Cash still works.',e:{},x:'No change.'}]},
+{id:'g_basel',t:'Banks lobby to loosen capital rules',d:'They say tighter rules are choking lending to small firms.',o:[
+ {l:'Tighten capital rules',d:'More buffers.',e:{gap:-.3,cred:2},x:'Higher capital buffers make banks safer at the cost of slower credit growth.'},
+ {l:'Loosen them',d:'Unleash lending.',e:{gap:.4,later:{yrs:3,gap:-1.5,conf:-5}},x:'Thin buffers boost lending now and raise the risk of a costly banking crisis later.'},
+ {l:'Keep them',d:'No change.',e:{},x:'Stable rules help banks plan.'}]},
+{id:'g_crypto',t:'Crypto mania grips the country',d:'Taxi drivers are buying meme coins with their savings.',o:[
+ {l:'Ban crypto trading',d:'Protect savers.',e:{conf:-2,inst:1},x:'Bans protect some savers but push activity offshore.'},
+ {l:'Regulate exchanges',d:'Licences and disclosure.',e:{inst:2},x:'Regulation brings activity into the light.'},
+ {l:'Ignore it',d:'Not our job.',e:{later:{yrs:2,conf:-3}},x:'When bubbles burst, households cut spending.'}]},
+{id:'g_swap',t:'A foreign central bank offers a currency swap line',d:'It would give you emergency access to foreign currency in a crisis.',o:[
+ {l:'Accept a US dollar swap line',d:'With the Fed.',e:{res:2,ry:-.2},x:'Swap lines act as extra reserves and calm investors.'},
+ {l:'Accept a yuan swap line',d:'With China\'s central bank.',e:{res:2,inst:-1,ca:.2},x:'Useful for trade, but less useful in a dollar crisis.'},
+ {l:'Decline',d:'Rely on your own reserves.',e:{},x:'No change.'}]},
+{id:'g_comm',t:'Should the central bank be more transparent?',d:'Economists want you to publish your forecast for interest rates.',o:[
+ {l:'Publish a forecast rate path',d:'Full forward guidance.',e:{cred:6},x:'Transparency helps anchor expectations, which makes policy more effective.'},
+ {l:'Publish vote counts only',d:'A middle path.',e:{cred:3},x:'Partial transparency helps a little.'},
+ {l:'Keep it secret',d:'Surprise is a tool.',e:{cred:-2},x:'Surprises can work once, but erode trust over time.'}]},
+{id:'g_reapp',t:'The President hints you won\'t be reappointed unless rates fall',d:'Your term ends soon. The message is clear.',o:[
+ {l:'Cut 1 point',d:'Keep your job.',e:{i:-1,cred:-10},x:'Political pressure on central banks raises inflation expectations (time inconsistency).'},
+ {l:'Hold firm',d:'Decide on the data.',e:{cred:6,appr:-2},x:'Independence protects credibility.'},
+ {l:'Go public',d:'Tell the nation about the pressure.',e:{cred:10,conf:-3,ry:.2},x:'Exposing interference strengthens independence but rattles markets.'}]},
+{id:'g_buyfx',t:'Reserves are thin. Buy dollars?',d:'You hold only a few months of import cover.',o:[
+ {l:'Big purchase programme',d:'Build a war chest.',e:{res:2,fx:4,pi:.2},x:'Buying dollars weakens the currency a little and builds a buffer against crises.'},
+ {l:'Small, steady purchases',d:'Slowly does it.',e:{res:.7,fx:1.5},x:'Gradual accumulation limits the currency impact.'},
+ {l:'Not now',d:'Keep the currency strong.',e:{},x:'No change.'}]},
+{id:'g_sme',t:'Small businesses cannot get loans',d:'Treasury suggests a cheap funding-for-lending scheme run by you.',o:[
+ {l:'Launch funding-for-lending',d:'Cheap money for small-business loans.',e:{inv:.6,gap:.3,cred:-2},x:'Targeted schemes can unblock credit but blur the line between monetary and fiscal policy.'},
+ {l:'Decline',d:'That is Treasury\'s job.',e:{cred:1},x:'Keeping mandates narrow protects independence.'}]},
+{id:'g_gold',t:'Treasury wants the profits on your gold reserves',d:'Revaluing gold would hand the government a windfall.',o:[
+ {l:'Agree',d:'Help the budget.',e:{debt:-2,cred:-8,later:{yrs:1,pi:.5}},x:'Handing reserves to the state looks like monetary financing.'},
+ {l:'Refuse',d:'Reserves are not a piggy bank.',e:{cred:5,appr:-1},x:'Independence protects the balance sheet.'}]}];
+const G_CRISIS={id:'g_crisis',t:'CRISIS: the government cannot sell its bonds',d:'Treasury begs the central bank for help. The IMF is on standby.',o:[
+ {l:'Buy government bonds',d:'Emergency monetary financing.',e:{ry:-2,cred:-12,later:{yrs:1,pi:1.5}},x:'Fiscal dominance: printing money to fund the state buys time and stokes inflation.'},
+ {l:'Back an IMF programme',d:'Press Treasury to accept conditions.',e:{ry:-3,soc:-1,wage:-1,appr:-8,cred:4},x:'IMF programmes trade funding for fiscal consolidation.'},
+ {l:'Refuse to help',d:'Defend independence.',e:{ry:1,cred:6,gap:-1.5},x:'Refusing protects credibility but the crisis deepens.'}]};
+const GOV_IDS=new Set(['target','cut','qe','bank','credit','controls','regime','e_spiral','e_fx','e_defl','e_bubble']);
+const roleOf=c=>c.id.startsWith('g_')||GOV_IDS.has(c.id)?'gov':'min';
+const ROLE={gov:'Central Bank Governor',min:'Finance Minister'};
+const AI_NAMES=['Thandi Mokoena','Pieter van Wyk','Lerato Dlamini','Sipho Nkosi','Anika Pillay','Johan Botha','Naledi Khumalo','Ravi Naidoo'];
+
+/* ================= provinces ================= */
+const PROV=[
+{n:'Capital Province',d:'Seat of government, finance and head offices.',pop:.22,inc:1.35,u:-6,o:{power:5,transport:10,water:6,schools:8,health:8,digital:12}},
+{n:'Port Province',d:'Your gateway to world trade: docks, logistics and shipping.',pop:.12,inc:1.1,u:-2,o:{transport:12,power:2,water:2,schools:2,health:2,digital:4}},
+{n:'Mining Belt',d:'Gold, platinum and coal. Power-hungry and water-scarce.',pop:.1,inc:.95,u:2,o:{power:6,transport:4,water:-8,schools:-4,health:-4,digital:-6}},
+{n:'Industrial Heartland',d:'Factories, steel and car plants.',pop:.14,inc:1.1,u:0,o:{power:4,transport:6,water:0,schools:0,health:0,digital:2}},
+{n:'Breadbasket',d:'Maize, wheat and cattle. Depends on water and rail to market.',pop:.1,inc:.75,u:3,o:{power:-4,transport:-2,water:4,schools:-6,health:-6,digital:-10}},
+{n:'Highlands',d:'Mountains, small towns and tourism. Hard to reach.',pop:.08,inc:.7,u:6,o:{power:-8,transport:-10,water:2,schools:-8,health:-8,digital:-12}},
+{n:'Sun Desert',d:'Sparse and dry, with the best solar resource in the country.',pop:.05,inc:.7,u:4,o:{power:-10,transport:-8,water:-12,schools:-6,health:-6,digital:-8}},
+{n:'Lakelands',d:'Rivers, dams and farms. Water-rich but poor.',pop:.1,inc:.8,u:5,o:{power:-4,transport:-6,water:10,schools:-4,health:-4,digital:-6}},
+{n:'Green Coast',d:'Forests, beaches and resorts.',pop:.09,inc:.9,u:1,o:{power:-2,transport:0,water:4,schools:0,health:0,digital:0}}];
+const CAT=[['power','Electricity','Infrastructure spending and your energy decisions (power bailouts, auctions)'],['transport','Roads, rail and ports','Infrastructure spending and ports/rail reforms'],['water','Water and sanitation','Infrastructure spending and municipal interventions'],['schools','Schools and skills','Education spending and reforms (human capital)'],['health','Clinics and hospitals','Social spending and health insurance decisions'],['digital','Internet and digital','Skills, institutions and the spectrum auction']];
+function provDrivers(s){const ch=s.choices||{};return{power:s.infra+(ch.ipp===0?6:ch.ipp===1?2:0)+(ch.eskom===1?5:ch.eskom===2?-6:0),transport:s.infra+(ch.ports===0?6:0),water:s.infra-5+(ch.munic===0?6:ch.munic===1?-6:0),schools:s.human+(ch.edu===0?6:0),health:30+4*s.soc+.3*(s.human-45)+(ch.nhi===0?8:ch.nhi===1?4:0),digital:s.human*.6+s.inst*.4+(ch.spectrum===0?8:0)}}
+function updProv(s,init){const D=provDrivers(s);if(!s.prov)s.prov=PROV.map(p=>({name:p.n,inf:{}}));
+ s.prov.forEach((P,i)=>{const sp=PROV[i];P.prevInf=Object.assign({},P.inf);P.prevInc=P.inc;P.prevU=P.u;
+  for(const[k]of CAT){const tgt=cl(D[k]+(sp.o[k]||0)+(s.focus===i?12:0),0,100);P.inf[k]=init||P.inf[k]==null?tgt:P.inf[k]+.3*(tgt-P.inf[k])}
+  P.avg=CAT.reduce((a,[k])=>a+P.inf[k],0)/CAT.length;P.pop=sp.pop;P.inc=sp.inc*(1+.005*(P.avg-50));P.u=cl(s.u+sp.u-.15*(P.avg-50),3,60)})}
+function aiRate(s){if(s.regime==='peg'&&!s.cc)return s.i;let t=Math.max(0,.55*s.i+.45*taylor(s));if(s.cred<40)t+=.5;return Math.round(t*4)/4}
+function aiBudget(s){const b={rev:s.rev,soc:s.soc,wage:s.wage,capex:s.capex};const el=(s.n%5)===4;
+ if(s.debt>85&&(s.def??5)>5){b.rev+=.3;b.wage-=.2}if(el){b.soc+=.3;b.rev-=.3}if(s.appr<40)b.soc+=.3;if(s.debt>110){b.soc-=.3;b.capex-=.2}if(s.gap<-1.5)b.capex+=.3;b.wage+=.1;
+ b.rev=cl(b.rev,20,36);b.soc=cl(b.soc,1,12);b.wage=cl(b.wage,8,16);b.capex=cl(b.capex,1,10);for(const k in b)b[k]=Math.round(b[k]*4)/4;return b}
+
+const cardById=id=>id==='g_crisis'?G_CRISIS:(GCARDS.find(c=>c.id===id)||cardById0(id));
+let G=store.get(), view='play', phase=null, choice=null, pol=null, lastRep=null;
+function fresh(name,country,world,flag,cur,role){
+ return{v:2,role,ai:AI_NAMES[Math.floor(rng(country+'ai')()*AI_NAMES.length)],focus:null,name,country,world:world.toUpperCase(),flag,cur,year:START_YEAR,n:0,
+ ypc:100000,g:.8,gpot:1,gap:-1,pi:4.8,piE:4.8,target:4.5,u:32,uN:30,i:7.5,cred:60,
+ rev:27,soc:4,wage:11.5,capex:4,oth:7.75,debt:74,ieff:7,yld:10,er:18,ca:-1.5,res:5,regime:'float',cc:0,
+ infra:45,human:45,inst:55,tfpA:0,ryA:0,uA:0,conf:45,appr:50,gini:.63,inv:15,invA:0,rating:6,iw:3,
+ queue:[],hist:[],badges:[],rival:null,elect:[],usedCards:[],pending:null}}
+function save(){store.set(G)}
+if(G){G.endoLast=G.endoLast||{};G.league=G.league||[];G.elect=G.elect||[];G.role=G.role||'min';G.ai=G.ai||AI_NAMES[0];if(!G.prov)updProv(G,true)}
+
+/* ---- per-year draws, identical for both players with the same world code ---- */
+function draw(st){
+ const R=rng(st.world+'|'+st.year);const era=eraOf(st.year);const wt=e=>e.w*((era.w||{})[e.id]||1);
+ const tot=EVENTS.reduce((a,e)=>a+wt(e),0);let x=R()*tot,ev=EVENTS[0];
+ for(const e of EVENTS){if((x-=wt(e))<0){ev=e;break}}
+ // card order: shuffled deck per world, cycles forever
+ const pool=CARDS.concat(GCARDS).filter(c=>roleOf(c)===st.role);
+ const deckR=rng(st.world+'|'+st.role+'|deck|'+Math.floor((st.year-START_YEAR)/pool.length));
+ const deck=pool.map((c,i)=>[deckR(),i]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]);
+ let card=pool[deck[(st.year-START_YEAR)%pool.length]];
+ // crises your own economy creates take priority over the shared deck
+ const ER=rng(st.world+'|'+st.country+'|endo|'+st.year);const el=st.endoLast||{};
+ for(const c of ENDO){if(roleOf(c)===st.role&&c.c(st)&&!(el[c.id]&&st.year-el[c.id]<4)&&ER()<.75){card=c;break}}
+ if((st.yld>17||st.res<.5||st.debt>140)&&!(st.lastImf&&st.year-st.lastImf<4))card=st.role==='gov'?G_CRISIS:IMF;
+ const DR=rng(st.world+'|'+st.country+'|dom|'+st.year);const dom=DR()<.6?DOM[Math.floor(DR()*DOM.length)]:null;
+ return{ev,card,dom,era,noise:rng(st.world+'|'+st.country+'|'+st.year)}
+}
+
+/* ================= model ================= */
+function taylor(st){return 2.5+st.pi+.5*(st.pi-st.target)+.5*st.gap}
+function score(st){
+ const c={
+ income:cl(50+150*Math.log(st.ypc/100000),0,100),
+ jobs:cl(100-2.5*st.u,0,100),
+ prices:cl(100-14*Math.abs(st.pi-st.target),0,100),
+ finances:cl(100-1.1*(st.debt-30)-4*Math.max(0,st.def-3||0),0,100),
+ equality:cl((.70-st.gini)*400,0,100),
+ trust:cl(st.appr,0,100)};
+ const w={income:.3,jobs:.2,prices:.12,finances:.13,equality:.1,trust:.15};
+ let t=0;for(const k in w)t+=w[k]*c[k];
+ return{c,total:Math.round(t*10)}
+}
+const FXL={gap:'output',pi:'inflation',ca:'current account',conf:'confidence',appr:'approval',rev:'tax revenue',inv:'investment',infra:'infrastructure',debt:'debt',inst:'institutions',human:'human capital',tfp:'productivity',u:'unemployment'};
+const GOODUP={gap:1,pi:-1,ca:1,conf:1,appr:1,rev:1,inv:1,infra:1,debt:-1,inst:1,human:1,tfp:1,u:-1};
+function fxText(fx){return Object.keys(fx||{}).map(k=>`${FXL[k]||k} ${fx[k]>0?'up':'down'}`).join(', ')}
+function tier(p){return p<300?'Fragile state':p<420?'Struggling economy':p<520?'Emerging economy':p<620?'Rising economy':p<720?'Prosperous nation':'Model economy'}
+function incClass(y){return y<25000?'Low income':y<55000?'Lower-middle income':y<210000?'Upper-middle income':'High income'}
+const LAB={income:'Income',jobs:'Jobs',prices:'Price stability',finances:'Public finances',equality:'Equality',trust:'Public trust'};
+
+function simulate(st,p,cardOpt,ev,noiseR,dom,era){
+ const prev=JSON.parse(JSON.stringify(st));const s=st;const why={gap:[],pi:[],debt:[],fx:[],u:[]};
+ const nz=()=>(noiseR()-.5);
+ // ---- apply delayed effects due this year
+ const due=s.queue.filter(q=>q.y===s.year);s.queue=s.queue.filter(q=>q.y!==s.year);
+ const E={};const add=(k,v)=>E[k]=(E[k]||0)+v;
+ for(const q of due)for(const k in q.e)add(k,q.e[k]);
+ if(due.length)why.gap.push(['Earlier decisions taking effect now (policy lags)',due.reduce((a,q)=>a+(q.e.gap||0),0)]);
+ // ---- card effects
+ if(cardOpt&&(IMF.o.includes(cardOpt)||G_CRISIS.o.includes(cardOpt)))s.lastImf=s.year;
+ if(s.focus!=null&&PROV[s.focus].inc<.9){s.gini=cl(s.gini-.001,.3,.75)}
+ s.ryA*=.9;
+ const ce=cardOpt?cardOpt.e:{};
+ for(const k in ce){const v=ce[k];
+  if(k==='later'){const L=Object.assign({},v);const y=L.yrs;delete L.yrs;s.queue.push({y:s.year+y,e:L,src:cardOpt.l})}
+  else if(k==='regime')s.regime=v;else if(k==='cc')s.cc=v;else if(k==='target')s.target=v;
+  else if(k==='debtx'){s.debt*=v}
+  else add(k,v)}
+ // world event effects
+ const wf=ev.fx||{};
+ const W={gap:wf.gap||0,pi:wf.pi||0,ca:wf.ca||0,fx:wf.fx||0,ry:wf.ry||0,comm:wf.comm||0,conf:wf.conf||0,appr:wf.appr||0,u:wf.u||0,rev:wf.rev||0};
+ if(wf.iw)s.iw=cl(s.iw+wf.iw,0,8);
+ s.iw=s.iw+.25*(3-s.iw);
+ if(wf.tech){add('tfp',s.human>55?.3:s.human>45?.15:.05)}
+ if(wf.grey){if(s.inst<50){W.ry+=.5;W.conf-=5}else W.conf+=3}
+ if(wf.later)s.queue.push({y:s.year+1,e:wf.later,src:'Pandemic rebound'});
+ W.inv=0;
+ if(dom){for(const k in dom.fx){const v=dom.fx[k];
+  if(['gap','pi','ca','conf','appr','rev','u','inv'].includes(k))W[k]=(W[k]||0)+v;
+  else if(k==='debt')s.debt+=v;else if(k==='tfp')s.tfpA+=v;else s[k]=cl(s[k]+v,0,100)}
+  if(dom.fx.gap)why.gap.push(['Home news: '+dom.t,dom.fx.gap])}
+ const eraTfp=(era.infra||0)*(s.infra-45)+(era.human||0)*(s.human-45)+(era.inst||0)*(s.inst-55);
+ const eraPi=era.pi&&s.infra<60?era.pi:0;
+ // ---- permanent shifts from cards
+ s.soc+=E.soc||0;s.wage+=E.wage||0;s.capex+=E.capex||0;s.oth+=E.oth||0;
+ s.tfpA+=E.tfp||0;s.ryA+=E.ry||0;s.uA+=E.uN||0;s.invA+=E.inv||0;
+ s.infra=cl(s.infra+(E.infra||0),0,100);s.human=cl(s.human+(E.human||0),0,100);s.inst=cl(s.inst+(E.inst||0),0,100);
+ s.cred=cl(s.cred+(E.cred||0),0,100);s.gini=cl(s.gini+(E.gini||0),.3,.75);s.res=Math.max(0,s.res+(E.res||0));
+ if(E.debt)s.debt+=E.debt;
+ // ---- player policy
+ const dSoc=p.soc-prev.soc,dWage=p.wage-prev.wage,dCap=p.capex-prev.capex,dRev=p.rev-prev.rev;
+ s.soc=p.soc+(E.soc||0);s.wage=p.wage+(E.wage||0);s.capex=p.capex;s.rev=p.rev+(E.rev||0);
+ // ---- interest rate & exchange-rate regime
+ let iSet=p.i+(E.i||0);
+ if(s.regime==='peg'&&!s.cc){iSet=Math.min(15,s.iw+2.5+.04*Math.max(0,Math.min(s.debt,150)-60)+.3*s.ryA);why.gap.push(['Peg: your interest rate must shadow the anchor (no monetary independence)',0])}
+ iSet=cl(iSet,0,30);const di=iSet-prev.i;s.i=iSet;
+ // ---- expectations
+ const cw=s.cred/100*.85;s.piE=cw*s.target+(1-cw)*prev.pi;
+ // ---- yields / risk premium
+ const pdPrev=prev.soc+prev.wage+prev.capex+prev.oth-prev.rev;
+ s.yld=s.iw+5.3+.045*(Math.min(s.debt,200)-50)+.3*Math.max(0,prev.pi-s.target)+.04*(55-s.inst)+.1*Math.max(0,pdPrev)+.25*(9-s.rating)+s.ryA+W.ry+.4*nz();
+ s.yld=cl(s.yld,s.iw+.5,25);
+ const dy=s.yld-prev.yld;
+ // ---- exchange rate (UIP + PPP + terms of trade)
+ let dep=(prev.pi-2.5)-2.2*(di-(wf.iw||0))+3*(dy- (W.ry||0))+3*W.ry-.25*W.comm+W.fx+(E.fx||0)-.4*(prev.ca+1.5)+6*nz();
+ const raw=dep;
+ if(p.fxi){const f=cl(p.fxi,-3,Math.min(3,s.res));dep-=3*f;s.res=Math.max(0,s.res-f);if(f)why.fx.push([f>0?'Your FX intervention: selling dollars to support the currency':'Your FX intervention: buying dollars to build reserves',-3*f])}
+ if(s.cc)dep*=.5;
+ if(s.regime==='managed'){s.res=Math.max(0,s.res-Math.abs(dep)*.05);dep*=.5}
+ if(s.regime==='peg'){s.res=s.res-Math.max(0,dep)*.12+Math.max(0,-dep)*.05+.15*prev.ca;
+  if(s.res<.3||s.debt>130||prev.pi<-1){dep=30;s.regime='float';s.cred=cl(s.cred-20,0,100);W.conf-=15;s.res=Math.max(1.5,s.res);why.fx.push([s.res<.3?'Reserves ran out: the peg collapsed into a forced 30% devaluation':'Speculative attack: markets bet the peg was unsustainable and broke it (30% devaluation)',30])}else dep=0}
+ s.er=s.er*(1+dep/100);
+ if(s.regime==='float'&&!s.cc){if(Math.abs(di)>.1)why.fx.push([`Rate ${di>0?'hike':'cut'} changed the interest differential (UIP)`,-2.2*di]);}
+ if(W.fx||W.ry)why.fx.push(['World event moved capital flows',W.fx+3*W.ry]);
+ if(Math.abs(W.comm)>1)why.fx.push(['Commodity prices / terms of trade',-.25*W.comm]);
+ why.fx.push(['Inflation gap with trading partners (relative PPP)',prev.pi-2.5]);
+ if(Math.abs(dy-W.ry)>.2)why.fx.push(['Change in your country risk premium',3*(dy-W.ry)]);
+ {const sm=why.fx.reduce((a,x)=>a+x[1],0);if(s.regime==='float'&&Math.abs(dep-sm)>.3&&!why.fx.some(x=>x[1]===30))why.fx.push(['Market sentiment and other flows',dep-sm]);if(s.regime==='peg')why.fx.unshift(['Peg held by spending reserves',0])}
+ const realDep=dep-(prev.pi-2.5);
+ // ---- IS curve
+ const r=s.i-s.piE, rN=2.5;
+ const monCoef=s.regime==='peg'?.35:.45;
+ const regF=s.regime==='peg'?1:s.regime==='managed'?.8:.6;
+ const debtF=cl(1-Math.max(0,s.debt-60)/120,.3,1);
+ const fis=(.5*dSoc+.6*dWage+.9*dCap-.5*dRev)*regF*debtF;
+ const monE=-monCoef*cl(r-rN,-8,10);
+ const fxE=.06*realDep;
+ s.inv=cl(15+.12*(prev.conf-45)-.3*(r-rN)+s.invA+W.inv,6,35);
+ const confE=.03*(prev.conf-45);
+ const crowd=-.15*Math.max(0,dy);
+ const cardG=(E.gap||0);
+ const nzG=.6*nz();
+ s.gap=cl(.45*prev.gap+monE+fis+fxE+confE+crowd+W.gap+cardG+nzG,-8,6);
+ why.gap.push(['Momentum from last year\'s output gap',.45*prev.gap]);
+ why.gap.push([`Real interest rate ${r1(r)}% vs neutral ${rN}% (IS curve)`,monE]);
+ if(Math.abs(fis)>.02)why.gap.push([`Budget changes (fiscal multiplier ×${r2(regF*debtF)}${s.regime!=='peg'?', dampened by the float':''})`,fis]);
+ if(Math.abs(fxE)>.05)why.gap.push([`Real ${realDep>0?'depreciation':'appreciation'} changed net exports`,fxE]);
+ if(Math.abs(confE)>.05)why.gap.push(['Business confidence',confE]);
+ if(crowd<-.02)why.gap.push(['Higher bond yields crowded out private spending',crowd]);
+ if(W.gap)why.gap.push(['World event: '+ev.t,W.gap]);
+ if(cardG)why.gap.push(['Cabinet decision: '+cardOpt.l,cardG]);
+ if(Math.abs(nzG)>.05)why.gap.push(['Other domestic surprises',nzG]);
+ const mp=p.mp||0;if(mp){s.gap=cl(s.gap-.35*mp,-8,6);why.gap.push([mp>0?'Tight macroprudential rules restrained lending':'Loose macroprudential rules boosted lending',-.35*mp])}
+ s.fin=cl((s.fin??1)+(mp<0?.8:mp>0?-.6:-.15)+(s.gap>2?.4:0),0,6);
+ if(s.fin>4.5){s.gap=cl(s.gap-2.5,-8,6);E.conf=(E.conf||0)-8;s.fin=1;why.gap.push(['Credit bust: years of loose lending ended in a banking crunch',-2.5])}
+ // ---- supply side (Solow growth accounting)
+ const capT=15+7.5*s.capex, humT=25+5*s.capex;
+ s.infra=cl(s.infra+.2*(capT-s.infra),0,100);s.human=cl(s.human+.08*(humT-s.human),0,100);
+ const tfp=.25+.015*(s.infra-45)+.015*(s.human-45)+.012*(s.inst-55)-.025*(s.rev-27)-.03*Math.max(0,s.wage-12)+s.tfpA+eraTfp;s.eraTfp=eraTfp;
+ const kg=s.inv/3.2-4.6;
+ s.gpot=tfp+.35*kg+.65*1.2;s.tfp=tfp;s.kg=kg;
+ s.g=s.gpot+(s.gap-prev.gap);
+ // ---- Phillips curve
+ const pass=s.regime==='peg'?0:.12*dep;
+ const supply=W.pi+(E.pi||0)+.03*(45-s.infra)/5+eraPi;
+ s.pi=cl(s.piE+.3*s.gap+pass+supply+.3*nz(),-4,80);
+ why.pi.push([`Expected inflation (credibility ${Math.round(s.cred)}%)`,s.piE]);
+ why.pi.push(['Output gap (Phillips curve)',.3*s.gap]);
+ if(Math.abs(pass)>.05)why.pi.push([`Exchange-rate pass-through (${dep>0?'weaker':'stronger'} currency)`,pass]);
+ if(Math.abs(supply)>.05)why.pi.push(['Supply shocks (oil, food, power, taxes)',supply]);
+ // credibility
+ const miss=Math.abs(s.pi-s.target);
+ s.cred=cl(s.cred+(miss<1.5?4:-1.5*miss)+(s.regime==='peg'?1:0),0,100);
+ // ---- Okun's law + hysteresis
+ const uStruct=30-.25*(s.human-45)-.08*(s.infra-45)+s.uA;
+ s.uN=s.uN+.15*(uStruct-s.uN)+.05*(prev.u-prev.uN);
+ const okun=-.5*(s.g-s.gpot);
+ s.u=cl(prev.u+okun+.15*(s.uN-prev.u)+W.u,3,50);
+ why.u.push(["Okun's law: growth vs potential",okun]);
+ why.u.push([`Pull toward natural rate (${r1(s.uN)}%)`,.15*(s.uN-prev.u)]);
+ if(W.u)why.u.push(['World event',W.u]);
+ // ---- fiscal
+ if(s.debt>150){s.soc=Math.max(1,s.soc-.4);s.wage=Math.max(8,s.wage-.4);s.rev=Math.min(36,s.rev+.4);why.debt.push(['Creditors forced austerity because debt is above 150% (grants, wages −0.4, taxes +0.4)',0])}
+ const revA=s.rev+.25*s.gap+.02*W.comm+W.rev;
+ const spend=s.soc+s.wage+s.capex+s.oth;
+ s.pd=spend-revA;
+ s.ieff=.85*s.ieff+.15*(s.yld-1.5);
+ s.interest=s.ieff*s.debt/100;
+ s.def=s.pd+s.interest;
+ const nomG=Math.max(-4,s.g+s.pi);
+ const dOld=s.debt;
+ s.debt=Math.max(0,s.debt*(1+s.ieff/100)/(1+nomG/100)+s.pd);
+ why.debt.push([`Interest ${r1(s.ieff)}% vs nominal growth ${r1(nomG)}% (r − g)`,dOld*(1+s.ieff/100)/(1+nomG/100)-dOld]);
+ why.debt.push([`Primary ${s.pd>0?'deficit':'surplus'}`,s.pd]);
+ if(E.debt)why.debt.push(['Cabinet decision (bailouts, events)',E.debt]);
+ // ---- current account
+ s.ca=cl(.6*prev.ca+.1*realDep-.2*s.gap+W.ca+(E.ca||0)+.02*W.comm-.3,-12,10);
+ if(s.regime!=='peg')s.res=cl(s.res+.1*s.ca+.1,0,24);
+ // ---- distribution, approval, confidence, rating
+ s.gini=cl(s.gini-.0015*(s.soc-4)-.0004*(s.human-45)+.0004*(s.u-30)+.001*nz(),.3,.75);
+ const apT=50+4*(s.g-1.5)-1.2*(s.u-30)-2.5*Math.max(0,s.pi-6)+1.5*(s.soc-4)+.6*(s.wage-11.5)-2.5*dRev+40*(.63-s.gini);
+ s.appr=cl(.6*prev.appr+.4*apT+(E.appr||0)+W.appr,3,97);
+ s.conf=cl(.7*prev.conf+.3*(45+4*(s.g-1)-1*(s.yld-10)+.4*(s.inst-55)-1.2*(s.rev-27))+(E.conf||0)+W.conf,3,97);
+ const rT=9-.08*(s.debt-50)-.3*Math.max(0,s.def-3)+.4*(s.g-1)+.05*(s.inst-55)-.2*Math.max(0,s.pi-6);
+ s.rating=cl(s.rating+cl(Math.round(rT)-s.rating,-1,1),0,18);
+ // ---- living standards
+ s.ypc*=1+(s.g-1.2)/100;
+ const sc=score(s);
+ s.prosperity=sc.total;s.lastDep=dep;updProv(s);
+ s.legacy=(prev.legacy||0)+sc.total;
+ s.hist.push({y:s.year,ypc:Math.round(s.ypc),g:+s.g.toFixed(2),pi:+s.pi.toFixed(2),u:+s.u.toFixed(2),i:+s.i.toFixed(2),debt:+s.debt.toFixed(1),er:+s.er.toFixed(2),p:sc.total,appr:Math.round(s.appr),def:+s.def.toFixed(2)});
+ return{prev,why,dep,ev,cardOpt,sc}
+}
+
+/* ================= badges ================= */
+const BADGES=[
+ ['ig','Investment grade',s=>s.rating>=9],
+ ['u20','Unemployment below 20%',s=>s.u<20],
+ ['u10','Unemployment below 10%',s=>s.u<10],
+ ['d60','Debt below 60% of GDP',s=>s.debt<60],
+ ['ypc25','Income per person up 25%',s=>s.ypc>125000],
+ ['ypc50','Income per person up 50%',s=>s.ypc>150000],
+ ['g4','4% growth year',s=>s.g>=4],
+ ['tgt3','Inflation on target 3 years running',s=>s.hist.length>=3&&s.hist.slice(-3).every(h=>Math.abs(h.pi-s.target)<1)],
+ ['eq','Gini below 0.55',s=>s.gini<.55],
+ ['p700','Prosperity 700+',s=>s.prosperity>=700]];
+
+/*CITY*/
+/* ================= rendering ================= */
+const app=$('#app'),bar=$('#bar');
+function flagHTML(f){return`<span class="flag" aria-hidden="true">${f.map(c=>`<i style="background:${c}"></i>`).join('')}</span>`}
+function money(x){return G.cur+' '+Math.round(x).toLocaleString('en-ZA')}
+function delta(a,b,good,dp=1,suf=''){const d=a-b;if(Math.abs(d)<Math.pow(10,-dp)/2)return'<span class="mut">no change</span>';const ok=good===0?null:(d>0)===(good>0);return`<span class="${ok==null?'':ok?'up':'dn'}">${d>0?'▲':'▼'} ${Math.abs(d).toFixed(dp)}${suf}</span>`}
+
+function header(){
+ return`<p class="tab">Governor &amp; Minister · Year ${G.n+1}</p>
+ <div class="top"><div><h1 style="margin:0">${flagHTML(G.flag)}${esc(G.country)}</h1>
+ <div class="mut small">${esc(G.name)} · ${ROLE[G.role]} · ${G.year} · World code <b>${esc(G.world)}</b></div></div></div>
+ <nav class="tabs" role="tablist">${[['play','This year'],['econ','Economy'],['hist','History'],['rival','Compare'],['notes','Econ notebook'],['menu','Save & settings']].map(([k,l])=>`<button data-v="${k}" class="${view===k?'on':''}">${l}</button>`).join('')}</nav>`}
+
+function heroHTML(){
+ const sc=score(Object.assign({def:G.def||5.7},G));
+ return`<section class="hero fade"><div><div class="small mut">Prosperity Index</div><div class="big">${sc.total}</div>
+ <div class="small mut">out of 1 000 · legacy points ${Math.round(G.legacy||0).toLocaleString('en-ZA')}</div>
+ <div class="small" style="margin-top:6px"><b>${tier(sc.total)}</b> · ${incClass(G.ypc)}</div></div>
+ <div class="meters">${Object.keys(LAB).map(k=>`<div class="m"><span>${LAB[k]}</span><div class="bar"><b style="width:${sc.c[k]}%"></b></div><span>${Math.round(sc.c[k])}</span></div>`).join('')}</div></section>`}
+
+function statsHTML(s,p){
+ const P=p||s;
+ const it=[
+ ['GDP growth',r1(s.g)+'%',delta(s.g,P.g,1)],
+ ['Inflation',r1(s.pi)+'%',delta(s.pi,P.pi,0)+` <span class="mut">target ${s.target}%</span>`],
+ ['Unemployment',r1(s.u)+'%',delta(s.u,P.u,-1)],
+ ['Policy rate',r2(s.i)+'%',delta(s.i,P.i,0,2)],
+ ['Income per person',money(s.ypc),delta(s.ypc/1000,P.ypc/1000,1,1,'k')],
+ ['Govt debt',r1(s.debt)+'% GDP',delta(s.debt,P.debt,-1)],
+ ['Budget deficit',r1(s.def??5.7)+'% GDP',delta(s.def??5.7,P.def??5.7,-1)],
+ ['Bond yield',r1(s.yld)+'%',delta(s.yld,P.yld,-1)],
+ [esc(G.cur)+' per US$',r2(s.er),delta(s.er,P.er,0,2)],
+ ['Current account',r1(s.ca)+'% GDP',delta(s.ca,P.ca,1)],
+ ['Credit rating',RATINGS[s.rating],s.rating>=9?'<span class="up">investment grade</span>':'<span class="dn">junk</span>'],
+ ['Approval',Math.round(s.appr)+'%',delta(s.appr,P.appr,1,0)],
+ ['Business confidence',Math.round(s.conf),delta(s.conf,P.conf,1,0)],
+ ['CB credibility',Math.round(s.cred)+'%',delta(s.cred,P.cred,1,0)],
+ ['Potential growth',r1(s.gpot)+'%',delta(s.gpot,P.gpot,1)],
+ ['Inequality (Gini)',s.gini.toFixed(3),delta(s.gini,P.gini,-1,3)],
+ ['FX reserves',r1(s.res)+' months',delta(s.res,P.res,1)],
+ ['Exchange regime',{float:'Free float',managed:'Managed float',peg:'Dollar peg'}[s.regime]+(s.cc?' + controls':''),'']];
+ return`<div class="grid">${it.map(([k,v,d])=>`<div class="st"><div class="k">${k}</div><div class="v">${v}</div><div class="d">${d}</div></div>`).join('')}</div>`}
+
+function setBar(html){if(!html){bar.classList.add('hide');bar.innerHTML='';return}bar.classList.remove('hide');bar.innerHTML=html}
+
+/* ---------- setup screen ---------- */
+let setupFlag=['#007a4d','#ffb612','#002395'];
+function setup(){
+ setBar('');
+ app.innerHTML=`<p class="tab">Governor &amp; Minister</p>
+ <h1>Run a country. Beat your rival.</h1>
+ <p>Choose your job: <b>Central Bank Governor</b> (interest rates, financial stability, the currency) or <b>Finance Minister</b> (taxes, spending, reforms, provinces). The computer plays the other job, and it won't always agree with you. Each year you face a world event and a decision memo. Every choice ripples through the IS curve, the Phillips curve, Okun's law, the Solow model, debt dynamics and the exchange rate. The game never ends: compare Prosperity Index scores whenever you like.</p>
+ <div class="note"><b>Playing on two phones?</b> Use the <b>same world code</b> on both. You will face the same world events and cabinet crises in the same order, so the comparison is fair. Everything works offline.</div>
+ <form id="f" class="card">
+ <div class="ctl"><label>Your job</label><div id="rl">${[['min','Finance Minister','Budget, taxes, reforms and which provinces get infrastructure first. The Governor sets interest rates.'],['gov','Central Bank Governor','Repo rate, bank rules and the currency. Treasury sets the budget.']].map(([k,l,d])=>`<button type="button" class="opt ${k==='min'?'sel':''}" data-r="${k}"><b>${l}</b>${d}</button>`).join('')}</div><div class="hint">Players can pick different jobs and still compare Prosperity Index scores.</div></div>
+ <div class="ctl"><label for="nm">Your name</label><input id="nm" type="text" maxlength="24" placeholder="e.g. Josh" required></div>
+ <div class="ctl"><label for="ct">Name your country</label><input id="ct" type="text" maxlength="28" placeholder="e.g. Republic of Highveld" required></div>
+ <div class="ctl"><label for="cu">Currency name</label><input id="cu" type="text" maxlength="10" value="R" placeholder="e.g. R, Krugerand"></div>
+ <div class="ctl"><label for="wc">Shared world code</label><input id="wc" type="text" maxlength="16" value="BRAAI2026" autocapitalize="characters"><div class="hint">Both players type exactly the same code.</div></div>
+ <div class="ctl"><label>Flag colours (tap three)</label><div class="sw" id="sw">${COLS.map(c=>`<button type="button" data-c="${c}" style="background:${c}" aria-label="colour ${c}"></button>`).join('')}</div>
+ <p>Your flag: <span id="fp">${flagHTML(setupFlag)}</span></p></div>
+ <p class="small mut">Starting point: a middle-income economy much like South Africa today: 0.8% growth, 32% unemployment, debt 74% of GDP, junk credit rating (BB−), inflation near the 4.5% target.</p>
+ <button class="btn" style="width:100%">Take office</button></form>
+ <details class="card"><summary><b>Restore a saved game</b></summary><p class="small">Paste a save code from the Save &amp; settings tab.</p><textarea id="imp"></textarea><button class="btn alt" id="impb" type="button">Restore</button><p id="impm" class="small"></p></details>`;
+ let picks=[],role='min';$('#rl').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;role=b.dataset.r;$('#rl').querySelectorAll('.opt').forEach(x=>x.classList.toggle('sel',x===b))};
+ $('#sw').onclick=e=>{const c=e.target.dataset.c;if(!c)return;picks.push(c);if(picks.length>3)picks=picks.slice(-3);if(picks.length===3)setupFlag=[...picks];else setupFlag=[...picks,...setupFlag].slice(0,3);$('#fp').innerHTML=flagHTML(setupFlag)};
+ $('#f').onsubmit=e=>{e.preventDefault();const nm=$('#nm').value.trim(),ct=$('#ct').value.trim(),wc=$('#wc').value.trim()||'WORLD';if(!nm||!ct)return;
+  G=fresh(nm,ct,wc,setupFlag,$('#cu').value.trim()||'R',role);updProv(G,true);G.legacy=0;G.def=5.7;G.prosperity=score(G).total;save();view='play';phase=null;render()};
+ $('#impb').onclick=()=>importCode($('#imp').value,$('#impm'));
+}
+function importCode(txt,msg){try{const o=JSON.parse(decodeURIComponent(escape(atob(txt.trim()))));if(!o||!o.country)throw 0;G=o;save();view='play';phase=null;render()}catch(e){msg.textContent='That code could not be read. Check it was copied in full.'}}
+
+/* ---------- play loop ---------- */
+function startYear(){
+ const d=draw(G);phase='brief';choice=null;
+ pol={i:G.i,rev:G.rev,soc:G.soc,wage:G.wage,capex:G.capex,mp:0,fxi:0};if(G.role==='gov')Object.assign(pol,aiBudget(G));
+ G.pending={ev:d.ev.id,card:d.card.id};
+}
+function curDraw(){const d=draw(G);return d}
+
+function render(){
+ if(!G){setup();return}
+ if(view!=='play'){renderTab();return}
+ if(!phase||(phase!=='report'&&!G.pending))startYear();
+ const d=curDraw();
+ if(phase==='brief')renderBrief(d);
+ else if(phase==='card')renderCard(d);
+ else if(phase==='desk')renderDesk(d);
+ else if(phase==='report')renderReport();
+ bind();window.scrollTo(0,0);mapHook()
+}
+function bind(){app.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>{view=b.dataset.v;render()})}
+
+function renderBrief(d){
+ const ev=d.ev;
+ app.innerHTML=header()+`<div id="cityslot"></div><div id="provpanel"></div><details class="legend"><summary>How to read the map</summary><ul>
+<li><b>Tap a province</b> (or its name) for a focused report on its infrastructure, jobs and income. Use the buttons to colour the map by income, jobs or infrastructure.</li>
+<li><b>Skyscrapers</b>: income in that province · <b>Shacks</b>: unemployment there</li>
+<li><b>Factories, mine headframes, farms, port cranes, solar and wind</b>: what each province produces, growing with investment, trade and your energy choices</li>
+<li><b>Trains</b>: rail quality to each province (no train means a broken line) · <b>Dark windows at night</b>: blackouts where electricity is below 35</li>
+<li><b>Crowds in the capital</b>: approval below 35% · <b>Stadium, tech park, university</b>: unlocked by decisions</li></ul>
+<p class="small mut">Drag to rotate, pinch to zoom, two fingers to move. A full day passes every two and a half minutes.</p></details>`+heroHTML()+`<article class="card news fade"><div class="kick">World news · ${G.year}</div><h2>${esc(ev.t)}</h2><p>${esc(ev.d)}</p>
+ ${ev.lesson?`<div class="lesson"><span class="tag">${ev.topic}</span>${ev.lesson}</div>`:''}
+ <p class="small mut">Everyone playing with world code ${esc(G.world)} faces this event this year.</p></article>
+ ${d.dom?`<article class="card fade"><div class="kick">Home news · only in ${esc(G.country)}</div><h3 style="margin-top:4px">${esc(d.dom.t)}</h3><p class="small mut">Random shock: ${fxText(d.dom.fx)}.</p></article>`:''}
+ <div class="note"><b>Era ${d.era.num}: ${esc(d.era.n)}</b> (${d.era.from}–${d.era.from+9}). ${esc(d.era.d)}</div>
+ <h3>Where your economy stands</h3>${statsHTML(G,G.hist.length>1?Object.assign({},G,histPrev()):G)}`;
+ setBar(`<button class="btn" id="go">Open the cabinet memo</button>`);
+ $('#go').onclick=()=>{phase='card';render()}
+}
+function histPrev(){const h=G.hist[G.hist.length-2];return h?{g:h.g,pi:h.pi,u:h.u,i:h.i,ypc:h.ypc,debt:h.debt,er:h.er,appr:h.appr,def:h.def}:{}}
+
+function renderCard(d){
+ const c=d.card;
+ app.innerHTML=header()+`<article class="card fade"><div class="kick">${ENDO.includes(c)?'Crisis at home · caused by your economy':c===IMF?'Emergency':'Cabinet memo · decision required'}</div><h2>${esc(c.t)}</h2><p>${esc(c.d)}</p>${c.why?`<p class="small"><b>Why this happened:</b> ${esc(c.why)}.</p>`:''}
+ ${c.o.map((o,k)=>`<button class="opt ${choice===k?'sel':''}" data-k="${k}"><b>${esc(o.l)}</b>${esc(o.d)}</button>`).join('')}
+ <p class="small mut">Effects are revealed in the year-end report. Some take years to arrive.</p></article>`;
+ app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{choice=+b.dataset.k;render()});
+ setBar(`<button class="btn alt" id="bk">Back</button><button class="btn" id="go" ${choice==null?'disabled':''}>To the policy desk</button>`);
+ $('#bk').onclick=()=>{phase='brief';render()};$('#go').onclick=()=>{if(choice!=null){phase='desk';render()}};
+}
+
+function sl(id,label,min,max,step,val,hint){return`<div class="ctl"><label for="${id}">${label}<output id="${id}o">${(+val).toFixed(2).replace(/0$/,'')}% of GDP</output></label><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}"><div class="hint">${hint}</div></div>`}
+function renderDesk(d){
+ const peg=G.regime==='peg'&&!G.cc,t=taylor(G),gov=G.role==='gov';
+ const budgetRO=b=>{const sp=b.soc+b.wage+b.capex+G.oth,pd=sp-b.rev;return`<div class="grid">${[['Tax revenue',b.rev],['Social grants',b.soc],['Public wage bill',b.wage],['Infrastructure & education',b.capex]].map(([k,v])=>`<div class="st"><div class="k">${k}</div><div class="v">${r1(v)}%</div><div class="d mut">of GDP</div></div>`).join('')}</div><p class="small">Primary ${pd>0?'deficit':'surplus'} ${r1(Math.abs(pd))}% + interest ${r1(G.ieff*G.debt/100)}% of GDP.</p>`};
+ const mpc=`<h2>Monetary Policy Committee</h2>
+ <div class="note">Inflation ${r1(G.pi)}% (target ${G.target}%) · output gap ${r1(G.gap)}% · expected inflation ${r1(G.piE)}%.<br>A <b>Taylor rule</b> would suggest about <b>${r2(Math.max(0,t))}%</b>. The neutral real rate is about 2.5%.</div>
+ <div class="ctl"><label>Repo rate</label>${peg?`<p>Your currency is pegged to the dollar, so your rate follows the US rate plus a risk premium. <b>You have no monetary independence</b> (impossible trinity).</p>`:
+ `<div class="step"><button id="im" aria-label="Cut 0.25">−</button><div class="val" id="iv">${r2(pol.i)}%</div><button id="ip" aria-label="Hike 0.25">+</button></div><div class="hint" id="ih"></div>`}</div>
+ <h2 style="margin-top:22px">Financial stability and the currency</h2>
+ <div class="ctl"><label>Bank lending rules (macroprudential)</label><div class="seg2" id="mp">${[[-1,'Loose'],[0,'Neutral'],[1,'Tight']].map(([v,l])=>`<button data-v="${v}" class="${pol.mp===v?'on':''}">${l}</button>`).join('')}</div>
+ <div class="hint">Loose rules boost lending now but build up risk; keep them loose for years and a credit bust follows. Risk gauge: <b>${['very low','low','moderate','elevated','high','danger','danger'][Math.round(G.fin??1)]}</b>.</div></div>
+ <div class="ctl"><label for="fxi">Foreign-exchange intervention<output id="fxio"></output></label><input type="range" id="fxi" min="-2" max="2" step=".5" value="${pol.fxi}"><div class="hint">Left: buy dollars (weaker currency, more reserves). Right: sell dollars (supports the currency, uses reserves). Reserves: ${r1(G.res)} months of imports.</div></div>
+ <h2 style="margin-top:22px">Treasury's budget</h2><p class="small mut">Set by Finance Minister ${esc(G.ai)}. You cannot change it, but your rates and its spending pull on the same economy.</p>${budgetRO(pol)}`;
+ const fin=`<h2>Central bank</h2><div class="note">Governor ${esc(G.ai)} sets the repo rate after seeing your budget. Currently ${r2(G.i)}%; the Taylor rule points to about <b>${r2(Math.max(0,t))}%</b>. If you run big deficits while inflation is above target, expect higher rates.</div>
+ <h2 style="margin-top:22px">Budget</h2><div class="note" id="tn"></div>
+ ${sl('rev','Tax revenue',20,36,.5,pol.rev,'Higher taxes cut the deficit but drag on demand, investment and approval.')}
+ ${sl('soc','Social grants',1,12,.25,pol.soc,'Lowers inequality and lifts approval. High multiplier, but permanent.')}
+ ${sl('wage','Public wage bill',8,16,.25,pol.wage,'Services and union peace. Above 12% starts to crowd out productivity.')}
+ ${sl('capex','Infrastructure & education investment',1,10,.25,pol.capex,'Builds infrastructure and skills: raises potential growth over several years (Solow).')}
+ <div class="ctl"><label for="fo">Priority province for infrastructure</label><select id="fo"><option value="">Spread evenly</option>${G.prov.map((P,i)=>`<option value="${i}" ${G.focus===i?'selected':''}>${esc(P.name)}</option>`).join('')}</select><div class="hint">The priority province's infrastructure improves faster. Prioritising a poor province also narrows inequality.</div></div>
+ <p class="small mut">Other spending (fixed by past commitments): ${r1(G.oth)}% of GDP. Interest on debt: about ${r1(G.ieff*G.debt/100)}% of GDP.</p>`;
+ app.innerHTML=header()+`<section class="fade">${gov?mpc:fin}</section>`;
+ const upd=()=>{
+  if(!gov){const sp=pol.soc+pol.wage+pol.capex+G.oth, pd=sp-pol.rev, intr=G.ieff*G.debt/100;
+  $('#tn').innerHTML=`Projected primary ${pd>0?'deficit':'surplus'} <b>${r1(Math.abs(pd))}%</b> + interest ${r1(intr)}% = overall deficit <b>${r1(pd+intr)}% of GDP</b>.<br>Debt stabilises roughly when the primary balance ≥ (r − g)/(1+g) × debt ≈ <b>${r1((G.ieff-(G.gpot+G.target))/100*G.debt)}%</b> surplus.`;
+  for(const k of['rev','soc','wage','capex']){const o=$('#'+k+'o');if(o)o.textContent=pol[k].toFixed(2).replace(/0$/,'')+'% of GDP'}}
+  else{if(!peg){$('#iv').textContent=r2(pol.i)+'%';const rr=pol.i-G.piE;$('#ih').textContent=`Real rate ≈ ${r1(rr)}% → ${rr>3?'restrictive: cools demand and inflation, strengthens the currency':rr<2?'stimulative: boosts demand, weakens the currency, risks inflation':'roughly neutral'}.`}
+  $('#fxio').textContent=pol.fxi===0?'none':pol.fxi>0?`sell ${pol.fxi} months`:`buy ${-pol.fxi} months`}
+ };
+ if(gov){if(!peg){$('#im').onclick=()=>{pol.i=Math.max(0,pol.i-.25);upd()};$('#ip').onclick=()=>{pol.i=Math.min(30,pol.i+.25);upd()}}
+  $('#mp').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;pol.mp=+b.dataset.v;$('#mp').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))};
+  $('#fxi').oninput=e=>{pol.fxi=+e.target.value;upd()}}
+ else{for(const k of['rev','soc','wage','capex'])$('#'+k).oninput=e=>{pol[k]=+e.target.value;upd()};$('#fo').onchange=e=>{G.focus=e.target.value===''?null:+e.target.value;save()}}
+ upd();
+ setBar(`<button class="btn alt" id="bk">Back</button><button class="btn" id="go">Sign off the year</button>`);
+ $('#bk').onclick=()=>{phase='card';render()};
+ $('#go').onclick=()=>{
+  if(!gov)pol.i=aiRate(G);
+  const c=d.card,opt=c.o[choice];
+  G.choices=G.choices||{};G.choices[c.id]=choice;
+  if(ENDO.includes(c)){G.endoLast=G.endoLast||{};G.endoLast[c.id]=G.year}
+  const rep=simulate(G,pol,opt,d.ev,d.noise,d.dom,d.era);
+  rep.card=c;
+  // elections every 5 years
+  G.n++;
+  if(G.n%5===0&&G.role==='gov'){const won=G.cred>=50;rep.election={gov:1,won,cred:Math.round(G.cred)};if(won)G.legacy+=500;else{G.legacy-=300;G.cred=cl(G.cred-5,0,100)}G.elect.push({y:G.year,won})}
+  else if(G.n%5===0){const won=G.appr>=40;rep.election={won,appr:Math.round(G.appr)};
+   if(won){G.legacy+=500;G.conf=cl(G.conf+3,0,100)}else{G.appr=45;G.soc+=1;G.cred=cl(G.cred-5,0,100);G.legacy-=300}
+   G.elect.push({y:G.year,won})}
+  const nb=BADGES.filter(([id,,f])=>!G.badges.includes(id)&&f(G)).map(b=>b[0]);G.badges.push(...nb);rep.newBadges=nb;
+  G.year++;G.pending=null;
+  lastRep=rep;G.lastRep={pol:{i:G.i,rev:G.rev,soc:G.soc,wage:G.wage,capex:G.capex},why:rep.why,dep:rep.dep,ev:rep.ev.id,dom:d.dom?d.dom.t:null,domfx:d.dom?d.dom.fx:null,card:c.id,opt:choice,election:rep.election,nb,prev:{gap:rep.prev.gap,g:rep.prev.g,pi:rep.prev.pi,u:rep.prev.u,debt:rep.prev.debt,er:rep.prev.er,ypc:rep.prev.ypc,i:rep.prev.i,appr:rep.prev.appr,def:rep.prev.def,yld:rep.prev.yld,ca:rep.prev.ca,conf:rep.prev.conf,cred:rep.prev.cred,gpot:rep.prev.gpot,gini:rep.prev.gini,res:rep.prev.res,prosperity:rep.prev.prosperity}};
+  save();phase='report';render()};
+}
+
+function causeList(arr,unit){return`<ul class="cause">${arr.filter(a=>Math.abs(a[1])>=.05||a[1]===0).map(([t,v])=>`<li>${esc(t)}${v!==0?`: <b class="${v>0?'':'dn'}">${v>0?'+':''}${r1(v)}${unit}</b>`:''}</li>`).join('')}</ul>`}
+function renderReport(){
+ const L=G.lastRep;if(!L){phase=null;render();return}
+ const ev=EVENTS.find(e=>e.id===L.ev)||EVENTS[0];
+ const c=cardById(L.card);const o=c.o[L.opt];
+ const P=L.prev;const yr=G.year-1;
+ const head=G.g>3?'Boom times':G.g<0?'Recession':G.pi>8?'Prices out of control':G.u<P.u-1?'Jobs on the rise':G.debt>P.debt+4?'Debt piles up':'A year of steady hands';
+ app.innerHTML=header()+`<div id="cityslot"></div><div id="provpanel"></div><p class="small mut">Your country at the end of ${G.year-1}. Watch what rises, falls and changes, and tap a province for its report.</p><article class="card news fade"><div class="kick">The year-end report · ${yr}</div>
+ <h2>${head}: growth ${r1(G.g)}%, inflation ${r1(G.pi)}%, unemployment ${r1(G.u)}%</h2>
+ <p>Prosperity Index <b>${G.prosperity}</b> ${delta(G.prosperity,P.prosperity??G.prosperity,1,0)}</p>
+ ${L.election&&L.election.gov?`<div class="note"><b>Term review.</b> ${L.election.won?`With credibility at ${L.election.cred}%, Parliament reappoints you. +500 legacy points.`:`Credibility is only ${L.election.cred}%. You keep the job after a bruising hearing: −300 legacy points, −5 credibility.`}</div>`:''}
+ ${L.election&&!L.election.gov?`<div class="note"><b>Election year!</b> ${L.election.won?`With ${L.election.appr}% approval you are re-elected. +500 legacy points.`:`With only ${L.election.appr}% approval you lose your majority. You stay on in a coalition, but partners force +1% of GDP in social spending and markets doubt you: −300 legacy points, −5 credibility.`}</div>`:''}
+ ${L.nb&&L.nb.length?`<div class="note"><b>New milestone:</b> ${L.nb.map(id=>BADGES.find(b=>b[0]===id)[1]).join(', ')}</div>`:''}
+ </article>
+ <section><div class="note">${G.role==='gov'?`Treasury (Minister ${esc(G.ai)}) set taxes at ${r1(L.pol.rev)}% of GDP, grants ${r1(L.pol.soc)}%, wages ${r1(L.pol.wage)}% and investment ${r1(L.pol.capex)}%.`:`Governor ${esc(G.ai)} set the repo rate at <b>${r2(L.pol.i)}%</b>.`}</div>${L.dom?`<h3>Home news: ${esc(L.dom)}</h3><p class="small mut">A random shock unique to your country: ${fxText(L.domfx)}.</p>`:''}<h3>Your cabinet decision: ${esc(o.l)}</h3><div class="lesson">${esc(o.x)}</div>
+ ${ev.lesson?`<h3>World event: ${esc(ev.t)}</h3><div class="lesson"><span class="tag">${ev.topic}</span>${ev.lesson}</div>`:''}
+ <h3>Why output moved (output gap ${r1(P.gap??0)} → ${r1(G.gap)}%)</h3>${causeList(L.why.gap,' pp')}
+ <p class="small mut">Actual growth = potential growth ${r1(G.gpot)}% (TFP ${r1(G.tfp)} + capital ${r1(.35*G.kg)} + labour 0.8) + change in output gap.</p>
+ <h3>Why inflation is ${r1(G.pi)}%</h3>${causeList(L.why.pi,' pp')}
+ <h3>Why unemployment moved (${r1(P.u)} → ${r1(G.u)}%)</h3>${causeList(L.why.u,' pp')}
+ <h3>Why the ${esc(G.cur)} moved (${L.dep>0?'weakened':'strengthened'} ${r1(Math.abs(L.dep))}% to ${r2(G.er)}/US$)</h3>${causeList(L.why.fx,' %')}
+ <h3>Why debt moved (${r1(P.debt)} → ${r1(G.debt)}% of GDP)</h3>${causeList(L.why.debt,' pp')}
+ <h3>Scoreboard</h3>${statsHTML(G,Object.assign({},G,P))}</section>`;
+ setBar(`<button class="btn" id="go">Begin ${G.year}</button>`);
+ $('#go').onclick=()=>{phase=null;render()};
+}
+
+/* ---------- other tabs ---------- */
+function spark(key,label,fmt){
+ const h=G.hist;if(h.length<2)return`<div class="c"><b>${label}</b><p class="small mut">Play two years to see a trend.</p></div>`;
+ const v=h.map(x=>x[key]);const mn=Math.min(...v),mx=Math.max(...v),sp=(mx-mn)||1;
+ const pts=v.map((y,i)=>`${(i/(v.length-1)*300).toFixed(1)},${(66-(y-mn)/sp*60).toFixed(1)}`).join(' ');
+ return`<div class="c"><b>${label}</b> <span class="mut small">now ${fmt(v[v.length-1])} · range ${fmt(mn)}–${fmt(mx)}</span>
+ <svg viewBox="0 0 300 70" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="var(--red)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
+ <div class="small mut" style="display:flex;justify-content:space-between"><span>${h[0].y}</span><span>${h[h.length-1].y}</span></div></div>`}
+function renderTab(){
+ setBar('');let body='';
+ if(view==='econ'){body=`<div id="cityslot"></div><div id="provpanel"></div>`+heroHTML()+`<h2>National accounts</h2>${statsHTML(G,G.lastRep?Object.assign({},G,G.lastRep.prev):G)}
+ <h3>Supply side (Solow)</h3><div class="grid">${[['Infrastructure index',Math.round(G.infra)],['Human capital index',Math.round(G.human)],['Institutions index',Math.round(G.inst)],['Investment',r1(G.inv)+'% GDP'],['Natural unemployment',r1(G.uN)+'%'],['US policy rate',r2(G.iw)+'%']].map(([k,v])=>`<div class="st"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('')}</div>
+ ${G.queue.length?`<h3>Policies still in the pipeline</h3><ul>${G.queue.map(q=>`<li>${esc(q.src)}: arrives in ${q.y}</li>`).join('')}</ul>`:''}
+ <h3>Milestones</h3><div class="badges">${BADGES.map(([id,l])=>`<span style="${G.badges.includes(id)?'':'opacity:.4'}">${G.badges.includes(id)?'✓ ':''}${l}</span>`).join('')}</div>`}
+ if(view==='hist'){body=`<h2>History</h2><div class="spark">${[['p','Prosperity Index',x=>x],['ypc','Income per person',x=>Math.round(x/1000)+'k'],['g','GDP growth',x=>r1(x)+'%'],['pi','Inflation',x=>r1(x)+'%'],['u','Unemployment',x=>r1(x)+'%'],['i','Policy rate',x=>r1(x)+'%'],['debt','Debt / GDP',x=>r1(x)+'%'],['er',G.cur+' per US$',x=>r2(x)],['appr','Approval',x=>x+'%']].map(a=>spark(...a)).join('')}</div>
+ ${G.hist.length?`<h3>Year by year</h3><div class="scroll"><table><thead><tr><th>Year</th><th>Growth</th><th>Infl.</th><th>Unemp.</th><th>Rate</th><th>Debt</th><th>Index</th></tr></thead><tbody>${G.hist.slice().reverse().map(h=>`<tr><td>${h.y}</td><td>${r1(h.g)}</td><td>${r1(h.pi)}</td><td>${r1(h.u)}</td><td>${r2(h.i)}</td><td>${r1(h.debt)}</td><td>${h.p}</td></tr>`).join('')}</tbody></table></div>`:''}`}
+ if(view==='rival'){const s=G,h=G.hist,l5=h.slice(-5),avg=k=>l5.length?l5.reduce((a,x)=>a+x[k],0)/l5.length:s[k];
+  const wins=G.elect.filter(e=>e.won).length;
+  const rows=[['Year reached',G.year-1+(h.length?0:1)],['Prosperity Index (0–1 000)',G.prosperity??score(G).total],['Legacy points (running total)',Math.round(G.legacy||0).toLocaleString('en-ZA')],['Development tier',tier(G.prosperity??0)],['Income class',incClass(s.ypc)],['Income per person vs start',(s.ypc/1000).toFixed(1)+'% → '+r1((s.ypc/100000-1)*100)+'%'],['Average growth, last 5 yrs',r1(avg('g'))+'%'],['Average inflation, last 5 yrs',r1(avg('pi'))+'%'],['Unemployment',r1(s.u)+'%'],['Government debt',r1(s.debt)+'% of GDP'],['Credit rating',RATINGS[s.rating]],['Inequality (Gini)',s.gini.toFixed(3)],['Approval',Math.round(s.appr)+'%'],['Elections won',wins+' of '+G.elect.length],['Milestones',G.badges.length+' of '+BADGES.length]];
+  rows[5][1]=(s.ypc>=100000?'+':'')+r1((s.ypc/100000-1)*100)+'%';
+  const lg=(G.league||[]).concat([{who:G.name+' (you)',c:G.country,y:G.year-1,p:G.prosperity??0,l:Math.round(G.legacy||0),me:1}]).sort((a,b)=>b.p-a.p);
+  body=`<h2>Compare</h2><p>These are the standard comparison parameters. Anyone can play: as long as players use the same world code and compare at the <b>same year</b>, the contest is fair. Highest Prosperity Index wins the year; highest legacy points wins the long game.</p>
+  <div id="cityslot"></div><div class="card"><div style="text-align:center">${flagHTML(G.flag)}<h2 style="margin:.3em 0 0">${esc(G.country)}</h2><div class="big">${G.prosperity??score(G).total}</div><div class="mut small">led by ${esc(G.name)} · world code ${esc(G.world)}</div></div>
+  <table style="margin-top:12px"><tbody>${rows.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</tbody></table></div>
+  <h3>League table</h3><p class="small mut">Add other players' numbers as they read them out.</p>
+  <div class="scroll"><table><thead><tr><th>#</th><th>Player · country</th><th>Year</th><th>Index</th><th>Legacy</th><th></th></tr></thead><tbody>${lg.map((r,k)=>`<tr style="${r.me?'font-weight:700':''}"><td>${k+1}</td><td style="text-align:left">${esc(r.who)} · ${esc(r.c)}</td><td>${r.y}</td><td>${r.p}</td><td>${(r.l??'').toLocaleString('en-ZA')}</td><td>${r.me?'':`<button data-rm="${(G.league||[]).indexOf(r)}" aria-label="Remove">✕</button>`}</td></tr>`).join('')}</tbody></table></div>
+  <div class="row" style="margin-top:10px"><div><label class="small" for="lw">Player</label><input id="lw" type="text" maxlength="20"></div><div><label class="small" for="lc">Country</label><input id="lc" type="text" maxlength="28"></div><div><label class="small" for="ly">Year</label><input id="ly" type="text" inputmode="numeric" value="${G.year-1}"></div><div><label class="small" for="lp">Index</label><input id="lp" type="text" inputmode="numeric"></div><div><label class="small" for="ll">Legacy</label><input id="ll" type="text" inputmode="numeric"></div></div>
+  <p><button class="btn" id="la">Add / update player</button></p><p id="lm" class="small"></p>`}
+ if(view==='notes'){body=`<h2>Econ notebook</h2><p class="mut">The models running underneath the game, in the order they fire each year.</p>${NOTES.map(([t,tag,x])=>`<div class="card"><h3 style="margin-top:0">${t} <span class="tag">${tag}</span></h3><p>${x}</p></div>`).join('')}`}
+ if(view==='menu'){const code=btoa(unescape(encodeURIComponent(JSON.stringify(G))));
+  body=`<h2>Save &amp; settings</h2><p>Your game saves on this phone automatically after every year. For extra safety, copy this save code into Notes.</p>
+  <textarea id="sc" readonly>${code}</textarea><p><button class="btn alt" id="cp">Copy save code</button> <span id="cpm" class="small"></span></p>
+  <h3>Restore from a code</h3><textarea id="imp"></textarea><p><button class="btn alt" id="impb">Restore</button></p><p id="impm" class="small"></p>
+  <h3>Start over</h3><p class="small">This erases ${esc(G.country)} from this phone.</p><p><button class="btn" id="nw">New game</button></p><p id="nwm"></p>`}
+ app.innerHTML=header()+`<section class="fade">${body}</section>`;bind();
+ if(view==='rival'){G.league=G.league||[];
+  $('#la').onclick=()=>{const w=$('#lw').value.trim(),c=$('#lc').value.trim(),p=parseInt($('#lp').value,10),l=parseInt($('#ll').value.replace(/\D/g,''),10),y=parseInt($('#ly').value,10);
+   if(!w||isNaN(p)){$('#lm').textContent='Enter at least a player name and their index.';return}
+   const e={who:w,c:c||'—',y:isNaN(y)?G.year-1:y,p,l:isNaN(l)?null:l};const k=G.league.findIndex(x=>x.who.toLowerCase()===w.toLowerCase());if(k>=0)G.league[k]=e;else G.league.push(e);save();renderTab()};
+  app.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{G.league.splice(+b.dataset.rm,1);save();renderTab()})}
+ if(view==='menu'){$('#cp').onclick=async()=>{try{await navigator.clipboard.writeText($('#sc').value);$('#cpm').textContent='Copied.'}catch(e){$('#sc').select();$('#cpm').textContent='Select all and copy manually.'}};
+  $('#impb').onclick=()=>importCode($('#imp').value,$('#impm'));
+  let armed=false;$('#nw').onclick=()=>{if(!armed){armed=true;$('#nwm').innerHTML='<b>Tap again to confirm.</b> Copy your save code first if you may want it back.';return}store.del();G=null;phase=null;view='play';render()}}
+ window.scrollTo(0,0);mapHook()
+}
+function mapHook(){City.attach(document.getElementById('cityslot'),G);City.onSelect(i=>provPanel(i));provPanel(City.sel)}
+function provPanel(i){const el=document.getElementById('provpanel');if(!el)return;if(i==null){el.innerHTML='';return}
+ const P=G.prov[i],sp=PROV[i],ypc=G.ypc*P.inc,worst=CAT.slice().sort((a,b)=>P.inf[a[0]]-P.inf[b[0]])[0],gov=G.role==='gov';
+ const dl=(a,b,good,dp=0)=>b==null?'':delta(a,b,good,dp);
+ el.innerHTML=`<article class="card prov fade"><div class="kick">Province report · ${G.year-1}${G.focus===i?' · infrastructure priority':''}</div>
+ <h2>${esc(P.name)}</h2><p class="mut">${esc(sp.d)}</p>
+ <div class="grid">${[['Population share',Math.round(sp.pop*100)+'%',''],['Income per person',money(ypc),dl(P.inc,P.prevInc,1,2)],['Unemployment',r1(P.u)+'%',dl(P.u,P.prevU,-1,1)],['Infrastructure score',Math.round(P.avg)+' / 100','']].map(([k,v,d])=>`<div class="st"><div class="k">${k}</div><div class="v">${v}</div><div class="d">${d}</div></div>`).join('')}</div>
+ <h3>Infrastructure</h3>${CAT.map(([k,l,why])=>{const v=P.inf[k],pv=P.prevInf&&P.prevInf[k];return`<div class="pbar"><div class="pl"><b>${l}</b><span>${Math.round(v)} ${pv!=null?delta(v,pv,1,0):''}</span></div><div class="bar"><b style="width:${v}%;background:${v<35?'var(--bad)':v<60?'#e8a33a':'var(--good)'}"></b></div><div class="small mut">${why}</div></div>`}).join('')}
+ <div class="lesson"><b>Weakest link: ${worst[1].toLowerCase()}</b> (${Math.round(P.inf[worst[0]])}). ${P.inf.power<35?'Blackouts here are cutting output and jobs. ':''}${gov?'Infrastructure priorities are set by the Treasury; your lever is cheaper long-term finance through credible, low inflation.':'Make this the priority province, raise infrastructure and education investment, or pick reforms that target it.'}</div>
+ <div class="row" style="align-items:end"><div><label class="small" for="pn">Rename province</label><input id="pn" type="text" maxlength="24" value="${esc(P.name)}"></div>
+ ${gov?'':`<div><button class="btn ${G.focus===i?'alt':''}" id="pf" style="width:100%">${G.focus===i?'Priority ✓ (tap to clear)':'Make this the priority'}</button></div>`}</div></article>`;
+ $('#pn').onchange=e=>{const v=e.target.value.trim();if(v){P.name=v;save();mapHook()}};
+ if(!gov)$('#pf').onclick=()=>{G.focus=G.focus===i?null:i;save();provPanel(i)}}
+
+const NOTES=[
+['IS curve','IS–LM','Output gap = momentum − a(r − r̄) + fiscal impulse + net exports + confidence + shocks. A higher real interest rate (repo rate minus expected inflation) above the neutral rate of about 2.5% cools spending.'],
+['Phillips curve with expectations','AD–AS','π = πᵉ + κ·(output gap) + exchange-rate pass-through + supply shocks. Expectations are anchored to the target in proportion to central-bank credibility. The long-run Phillips curve is vertical.'],
+['Taylor rule','Monetary','i = r̄ + π + 0.5(π − π*) + 0.5(output gap). Shown on the policy desk as a guide, not a command.'],
+['Credibility & time inconsistency','Monetary','Hitting the target builds credibility; political rate cuts and printing money destroy it (Kydland–Prescott, Barro–Gordon). High credibility makes disinflation cheaper.'],
+["Okun's law & hysteresis",'Unemployment','Δu ≈ −0.5 × (growth − potential growth). Long spells of high unemployment push the natural rate up; human capital and infrastructure pull it down.'],
+['Solow growth accounting','Growth','Potential growth = TFP growth + 0.35 × capital growth + 0.65 × labour growth. Capital growth = I/K − δ. TFP rises with infrastructure, human capital and institutions, falls with heavy taxes and an oversized wage bill.'],
+['Fiscal multipliers','Fiscal','Capital spending has the largest multiplier, then wages, then transfers; tax rises subtract. Multipliers shrink when debt is high and under a floating exchange rate (Mundell–Fleming).'],
+['Government debt dynamics','Fiscal','b(t+1) = b(t)(1 + r)/(1 + g) + primary deficit. When the interest rate on debt exceeds nominal growth, debt snowballs unless you run a primary surplus.'],
+['Bond yields & crowding out','Fiscal','Yield = world rate + risk premium (debt, deficits, inflation, institutions, credit rating). Rising yields crowd out private investment.'],
+['Exchange rates: UIP & PPP','Open economy','Depreciation ≈ inflation gap with the world (relative PPP) − response to a higher interest differential (UIP) + risk premium shocks − terms-of-trade gains. A weaker currency raises net exports and imported inflation.'],
+['Mundell–Fleming & the impossible trinity','Open economy','You can pick only two of: fixed exchange rate, free capital flows, independent monetary policy. Peg = no rate setting and reserves can run out; capital controls restore some independence at a cost to investment.'],
+['Current account & reserves','Open economy','The current account improves with real depreciation and commodity booms and worsens when the economy runs hot. Pegs and managed floats spend reserves defending the currency.'],
+['Money & banking','Monetary','Bank runs shrink the money multiplier; the central bank is lender of last resort. Monetising deficits raises money growth and, by MV = PY, inflation.'],
+['Two jobs, one economy','Roles','The Finance Minister sets fiscal policy (taxes, spending, reforms, provincial priorities); the Central Bank Governor sets monetary policy (repo rate, bank rules, foreign-exchange intervention). The computer plays whichever job you did not pick: its Governor follows a Taylor rule and gets more hawkish when credibility is low; its Minister spends more before elections and when approval is low, and tightens when debt is high.'],
+['Provinces','Regional','Each province has its own income, unemployment and six infrastructure scores. They follow national investment and your decisions, plus a priority boost from the Minister. Weak electricity means blackouts and lost jobs there.'],
+['Eras, crises and shocks','Sandbox','Every 10 years a new global era begins (energy transition, AI, climate, biotech, new materials, then round again), changing which events are likely and what drives productivity. Crises at home are triggered by your own numbers (high inflation, failed bond auctions, protests, blackouts, start-up booms). Each country also gets its own random shocks.'],
+['Prosperity Index','Scoring','Weighted: income per person 30%, jobs 20%, public trust 15%, public finances 13%, price stability 12%, equality 10%. Legacy points add up your index every year, plus election results.']];
+
+render();
+}
+</script>
+</body>
+</html>
