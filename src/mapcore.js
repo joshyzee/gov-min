@@ -6,6 +6,9 @@ B.headframe=(r,p)=>{const g=new T.Group(),st=mat(0x8a5a3c,{metalness:.3});for(co
 B.fields=(r)=>{const g=new T.Group(),cols=[0xd8c35a,0x9bbf4a,0x7aa63c,0xc9a55a];for(let i=0;i<4;i++){const f=bx(1.15,.05,2.4,mat(cols[Math.floor(r()*4)]),-1.5+i*1.0,0,0);g.add(f);
  for(let j=0;j<5;j++)g.add(bx(.04,.07,2.3,mat(0x6b8f34),-1.85+i*1.0+j*.18,0,0))}
  for(let i=0;i<2;i++){g.add(cy(.28,.28,1.2,mat(0xd9dde0,{metalness:.5}),1.9,0,-1+i*.7,12));g.add(mesh(new T.ConeGeometry(.3,.3,12),mat(0xb8bec4,{metalness:.5}),1.9,1.35,-1+i*.7))}return g};
+B.mast=(r)=>{const g=new T.Group();g.add(cy(.05,.12,3,mat(0xd0d4d8,{metalness:.5}),0,0,0,6));for(let i=0;i<3;i++){const d=bx(.25,.4,.08,mat(0xffffff),Math.cos(i*2.1)*.15,2.5,Math.sin(i*2.1)*.15);d.rotation.y=-i*2.1;g.add(d)}g.add(bx(.6,.4,.5,mat(0x9aa3ab),.6,0,0));return g};
+B.pylons=(r)=>{const g=new T.Group(),m=mat(0x8e959b,{metalness:.6});for(let i=0;i<3;i++){const x=-1.4+i*1.4;g.add(cy(.04,.14,2,m,x,0,0,4));g.add(bx(.9,.06,.06,m,x,1.8,0));g.add(bx(.6,.06,.06,m,x,1.5,0))}g.add(bx(1.1,.9,1,mat(0xc7c2b6),0,0,1.1));return g};
+B.desal=(r)=>{const g=new T.Group();g.add(bx(2.2,.7,1.2,mat(0xeef2f4),0,0,0));for(let i=0;i<3;i++)g.add(cy(.35,.35,.6,mat(0x6fa8c9,{roughness:.3}),-.8+i*.8,0,1,12));g.add(bx(.2,.1,2.4,mat(0x9aa3ab),1.3,0,0));return g};
 B.dam=(r)=>{const g=new T.Group();const w=bx(3,1.1,.5,mat(0xbdb8ad),0,0,0);g.add(w);for(let i=0;i<3;i++)g.add(bx(.3,.6,.2,mat(0x9fc8e4,{roughness:.1}),-1+i,.2,.33));return g};
 B.resort=(r)=>{const g=new T.Group();for(let i=0;i<3;i++){const h=.8+r()*.6;g.add(bx(.8,h,.7,mat(C.white),-1.1+i*1.1,0,0));g.add(bx(.85,.06,.75,mat(0x2e6f8e),-1.1+i*1.1,h,0))}
  g.add(bx(1.4,.04,.7,mat(0x4fb3e0,{roughness:.1}),0,0,1.1));g.add(tree(r,-1.4,1.2,.7));g.add(tree(r,1.4,1.2,.7));return g};

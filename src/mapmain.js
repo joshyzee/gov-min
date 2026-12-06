@@ -25,6 +25,8 @@ function plan(s){const out=[],used=new Set(),ch=s.choices||{},inc=s.ypc/100000,r
   if(sp==='green'){put(k('fo1'),'forest',take(T.slice(1)),{},.4);put(k('fo2'),'forest',take(T.slice(3)),{},.4);const n=s.appr>50?2:1;for(let c=0;c<n;c++)put(k('rs'+c),'resort',take(M.coast)||take(T),{},.36)}
  });
  const nYard=(out.find(o=>o.k==='yard')||{p:{n:1}}).p.n;
+ const PM={dam:['dam',{}],solar:['solar',{}],port:['portyard',{n:2}],hosp:['hospital',{}],uni:['uni',{}],fibre:['mast',{}],house:['houses',{q:1}],sez:['factories',{n:3}],grid:['pylons',{}],desal:['desal',{}]};
+ (s.projects||[]).forEach(x=>{const M=MAP.prov[x.pr];if(!M)return;if(x.st==='build')put('pj'+x.id,'build',take(M.tiles),{},.3);else if(PM[x.t])put('pj'+x.id,PM[x.t][0],take(M.tiles),PM[x.t][1],.35)});
  return{out,ships:nYard>=3?3:nYard>=2?2:1,trains:MAP.prov.map((_,i)=>{const t=s.prov[i].inf.transport;return t>65?2:t>35?1:0}),black:s.prov.map(P=>P.inf.power<35)}}
 
 let provBlack=[],nShips=1,ships=[],onSel=null,camGoal=null;
